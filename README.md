@@ -1,36 +1,63 @@
-# Racing_Car_2027
+# Racing_Car_2027 · QJ27 曲径通幽仿真实验室（raw）
 
-## 曲径通幽 · 共享视觉算法（main）
+这是一个可重复、可量化的 **算法测试台**，而不是按照预设路线跑的动画。默认启动本机 Python/OpenCV 共享算法工程。仿真把相机实际投影的像素、相对编码器/陀螺仪及可选电磁线圈ADC/DFT传感器输出给独立算法；算法返回左右轮目标速度，再由动力学计算车辆下一帧。算法可以完全替换；世界坐标、赛道拓扑、元素真值、摩擦/车辆滑移及裁判只在仿真/评估端存在。
 
-本分支是独立算法参考工程：图像预处理、标定逆透视、左右边界/中线、单环/八字/十字识别，状态机、相对传感器融合、差速控制与参数配置，以及算法单元测试、实车适配契约。仿真赛道、动力学、渲染和完整测试台在 [raw 分支](https://github.com/quan-jiahe/Racing_Car_2027/tree/raw)。
+> 这是非官方规则训练场。最终公布的场地、盲盒和计分细节可能更改。实车相机、电机、编码器、IMU、摩擦、吸附、接收线圈的参数均未测，不能把仿真成功等同实车完赛。
 
-### 安装与运行（Python 3.10–3.12）
+## 1. 从这里开始（Windows）
 
-    python -m venv .venv
+### 本机
+- 先安装 Python 3.10–3.12，双击 **00_安装算法依赖.cmd** 创建私有环境，随后双击 **01_双击启动.cmd**。程序启动本机回环服务 http://127.0.0.1:8778 ，打开网页仪表台。关闭控制台停止服务。
+- 选择场景：完整基础赛道 / 复杂组合 / 单元素，保持 **Python/OpenCV 插件闭环**，点“开始”。
+- 想先看某一环，选择单环或八字。可调车速、相机及轮胎、负压，按“应用并复位”。打开“失败暂停”便于逐步查看。不能因为画面里路线漂亮就认为算法通过。
+- **02_仿真自检.cmd**：请安装 Node；运行纯仿真几何和样例控制的回归测试。输出 reports/test_report.json。
+- **04_算法闭环批测.cmd**：先开 Python 桥接，暂停网页内的运行，再双击批测，作独立进程测试。也可在命令行执行 node adapter_batch.js --scenes=left,right,eight,eight:left,cross,magnetic,magnetic:right,full --port=8778 。每个测试使用同一真实接口，结果保存 reports/adapter-时间/*.json；即便某算法失败也仍有报告并保留第一问题前后原始PPM帧。
+- **03_Python桥接.cmd** 支持把自己的 .py 文件拖到它上面；也可执行 launch_python.cmd --policy "my_policy.py" 。服务器关闭后重新启动才重新加载源码；网页复位仅清空状态，不重载源码。网页与批测使用独立 session，可并行且不会互相清空状态；为获得准确墙钟耗时建议暂停网页。
+- 只想快速浏览：双击 index.html（纯离线 JavaScript 兼容实现）。它同样真实闭环，但不是主要可部署算法。没有 Python 依赖时启动器会退回该模式。
+- “全程基准回放（非算法）”仅供检查地图与离线判定、生成可重复图像序列。它不使用动力学、不证明算法完赛、不用于宣称实车结果。
 
-Windows：
+### 下载 ZIP 到其他电脑
+本分支包含完整可复现仿真源码、规则文档、示例与验收结果，不包含依赖、浏览器缓存或第三方参考附件。安装 Python 3.10–3.12 与 Node（Node只用于批测）；双击 00_安装算法依赖.cmd 创建项目私有 .venv，或 python -m venv .venv，再用 .venv\Scripts\python.exe -m pip install -r requirements.txt。然后双击 01。也可以直接使用自己的解释器，只需 numpy、opencv-python-headless。没有网络时 index.html 仍可离线真实视觉闭环。
 
-    .venv\Scripts\python -m pip install -r requirements.txt
-    .venv\Scripts\python -m unittest discover -s tests -v
+## 2. 仪表台怎么用
 
-Linux/macOS：
+左：完整赛道俯视调试图、车辆真实模拟轨迹、可隐藏的几何参考线；右：原始车载相机（RGB/GRAY）、由原图做相机标定反投影的图像、边界和中线、预测类别与置信度、相对编码器/陀螺仪、电磁DFT幅相、动力学诊断。俯视地图、独立标签不传给算法。
 
-    .venv/bin/python -m pip install -r requirements.txt
-    .venv/bin/python -m unittest discover -s tests -v
+- 运行、暂停、单步、复位和倍速都是仿真内动作。目标车速 m/s 与播放倍率分开；高分辨率或高频率下可能不及墙钟实时，但固定模拟步长、日志时间不被伪造。
+- 手动模式 W/S 前后、A/D 左右差速，箭头键同义；点击空白区再按键。不会连接实车。
+- 图像尺寸 188×120（视频参考）、160×120、94×60（旧龙芯视觉输入）、320×240、640×480；5–120 Hz 配置，120 Hz 不承诺PC实时刷新。相机高度/前伸/俯角/HFOV/畸变/曝光/阴影/噪声/反光/模糊/丢帧可复位比较。模型包含三维针孔投影、坡面、红砖、锥桶、门实体；不是直接旋转裁剪俯视图。2.5D 模型非完整光线追踪/刚体仿真。
+- 第04节动力学：等效 PVC/硅橡胶 μs、μk、质量、滚阻、电机响应、滑区、蓝布相对摩擦、负压。选择低摩擦示例，A/B 对照是同一组轮速命令，不是改控制器或提高目标车速；对比滑移、制动、实际轨迹。
+- 第05节电磁门：中门、150kHz、四个接收线圈（正交 F/R、左右辅助 L/R2）；幅值、相位、DFT I/Q、ADC样本、有效位、饱和、丢包均是模拟传感器数据。电磁门可关；单独偏置入场场景可调 ± 横偏及噪声、相位误差。仅在粗对准正向时用相对场线导航，幅相不能独立判定朝向前后。
+- 第01–05节参数更改后“应用并复位”以建立可重复实验。默认主控制为视觉闭环，未启用磁场时保持纯视觉与相对编码器/陀螺仪。建议 0.55 m/s 基线，逐渐提高速度及扰动。不要把当前参数认作硬件规格。
 
-真实相机 dry-run（仅建议轮速、绝不控制电机）：
+## 3. 看失败，不粉饰
 
-    python real_adapter.py --camera 0 --frames 100
+失败诊断面板按三类记录：漏识别（关键元素评估窗内连续错/漏3帧）、疑似误识别（无近邻元素却报环/十字）、控制/物理（两个地面接触轮出路、丢线/丢帧、牵引限幅、少绕环/提前退出、十字非直行、断口压PVC、外绕锥、砖碰、门净空未通过）。
+每一问题记录时间、帧号、评估标签与算法预测、置信度、左右轮命令、状态/轨迹；滚动保留前四帧、事件帧、后四帧，48MiB证据预算、80事件上限。超出预算仍保留摘要及轨迹可复现。点事件会暂停并在俯视图定位；前/后帧为实际捕获的原始帧。启用失败暂停后“后帧”需要继续或单步产生。
+识别真值窗是独立、简单的几何评估协议（接近特征、车向与横偏限制），不是官方分类标注；在环内部分视野可能出现误诊。正式识别性能以 tests.js 固定的标注样本和你自己标注的实拍数据为准。
 
-### 算法入口
+“导出诊断帧包”包含 diagnostics.json 与原始 PPM/PGM；“导出轨迹 JSON”包含配置、姿态与控制、事件统计及混淆；“导出评价 CSV”可画曲线。“采集原始帧”最多600帧且总量64MiB，可设间隔，原始 ZIP 有 frames.json（输入）和 truth.csv（只给评估用）。支持导入轨迹 JSON 回放、导出原始 PNG、导入/导出 QJ27-scene-v1 自定义场景。回放不能作为真实闭环结果。
 
-`algorithm.policy.Policy.step(frame, sensors, camera, options)` 输入 RGB888/GRAY8 原始像素、相对编码器/陀螺仪、可选实测150 kHz电磁幅相及安装标定，输出 `left/right`（m/s）、预测类别/置信度、状态及可选图像诊断。不读取世界坐标、赛道拓扑或评估标签。
+## 4. 改算法
 
-- `algorithm/vision.py`：OpenCV 图像与几何分类。
-- `algorithm/controller.py`：控制与元素生命周期。
-- `algorithm/pid.py`：PID。
-- `algorithm/policy.py`：统一入口；`calibration.json`：示例标定参数。
-- `real_adapter.py`：实车传感器/执行器抽象；默认未连接。
-- `PORTING.md`：实车迁移交接。
+**主要可部署核心**：algorithm/
+- vision.py：OpenCV 读取RGB/灰度、基于标定针孔逆透视、蓝白/红砖分割、左右边界扫描、中线、局部几何模板（单环 / 同切点八字 / 十字 / 曲线 / 断口）。
+- controller.py：循迹、元素确认、接近切点、环内相对陀螺积分、双环顺序、退出冷却、十字直行、断口的可选相对里程和150kHz幅相融合，差速输出。当前示例有局限（尤其完整连续赛道、红砖）。
+- pid.py：可复用的PID与限幅/积分限幅，默认增益0（目前前视几何控制为主），可在 calibration.json 中调。
+- policy.py：唯一标准共享入口，**仿真桥和实车 dry-run 模板调用同一类**。calibration.json 示例与真实参数必须分开。
+- user_python_policy.py：默认入口，重新导入 algorithm.policy.Policy；可替换或拖入自己的独立 Policy 文件。examples/row_demo.py 是另一个最小接口例，只有行质心追踪，无环状态机。
+- bridge.py：仅 localhost HTTP；转送传感器与控制，不提供任何全局位置、赛道或真值。
+- core.js / scenes.js / magnet.js：赛道、真实原始帧、差速动力学、有限电磁线圈场和离线裁判；不属于车上算法。
+- vision.js 与 user_policy.js：不依赖Python的真实兼容模式，也同样只消费观测。
+- real_adapter.py：实车适配器契约/可选 USB 相机 dry-run；默认没有任何电机/串口/GPIO输出。没有真实轮速/IMU时不可宣称环通过。
 
-本工程是尚待优化的算法基线，并非完赛结果或可直接烧录的 TRAVEO 固件。完整连续赛道、红砖、断口仍须改进。比赛指定 MCU 上需按最新公开规则移植 C/C++，完成真实传感器/电机协议、标定和台架验证。合成测试不等同真实准确率。
+接口：
+Policy.step(frame, sensors, camera, options) → dict(left, right, prediction, confidence, stage, reason, optional rows/ipm/target/offset/heading)
+frame = {w,h,format: RGB888 或 GRAY8,pixels: bytes}，RGB顺序；用 NumPy frombuffer reshape，再 cv2.cvtColor。相对传感器 = t,dt,leftM/rightM(m),leftMps/rightMps(m/s),gyroRadS(rad/s),track(m),mag可选（通道 amp/phaseDeg/re/im/ADC/有效/饱和）。右转方向为正；左右轮速度单位 m/s。无场/无新图应显式处理。算法可使用内参、标定安装尺寸、用户设定的赛道宽度；不能读赛图、车辆真值、物理真实摩擦。
+修改后结束旧桥接控制台、重新双击入口或拖入插件；复位跑相同场景、种子、初始位姿。使用 adapter_batch.js 跑批量，eval_dataset.py 跑记录图像（真值后比较），这才是算法改进闭环。
+
+## 5. 实车迁移边界
+
+当前竞赛规则指定 Infineon TRAVEO MCU，前轮被动万向，两后轮差速。Python/OpenCV 是共享桌面算法参考，能在具备 Python/OpenCV 的板机上复用逻辑，但 **不能直接烧录 TRAVEO**。本项目未识别你本次实际相机/电机/电路通信协议，不能直接给真实电机指令。需要先确认硬件，再实现 SensorAdapter/ActuatorAdapter，或把共享模块移植为C/C++。保留同一原始帧测试集及状态机、单位/方向、参数定义；实车结果必须另测。
+
+参见 RULES.md（逐条规则/模型边界）、PORTING.md 和 validation/ACCEPTANCE.md（最终验收与未通过项）。更多批测在 reports/adapter-.../summary.json。固定合成分类样本另可运行 node recognition_batch.js，输出实际 Python 混淆与出错原图。

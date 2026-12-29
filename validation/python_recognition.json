@@ -1,0 +1,252 @@
+{
+  "health": {
+    "status": "ok",
+    "input": "pixels + relative sensors only",
+    "policy": "algorithm.policy.Policy",
+    "calibration": {
+      "version": "QJ27-1",
+      "note": "示例相机和算法参数；真实安装需标定",
+      "camera": {
+        "w": 188,
+        "h": 120,
+        "height": 0.23,
+        "forward": 0.085,
+        "pitch": 35,
+        "hfov": 100,
+        "fps": 30,
+        "distortion": 0,
+        "gray": false
+      },
+      "options": {
+        "laneWidth": 0.45,
+        "speed": 0.55,
+        "ringSpeed": 0.35,
+        "lookahead": 0.43,
+        "order": 1,
+        "allowStraightGap": false,
+        "maxGap": 0.85,
+        "magAssist": true,
+        "magAxisDeg": 0,
+        "magPhaseBias": 0,
+        "pidKp": 0,
+        "pidKi": 0,
+        "pidKd": 0
+      },
+      "vehicle": {
+        "track": 0.155,
+        "axle": 0.175,
+        "encoderScale": null,
+        "gyroBias": null,
+        "gainsCalibrated": false
+      }
+    }
+  },
+  "notice": "synthetic labelled independent frame fixtures, NOT real-world accuracy; reset before every image",
+  "profiles": [
+    {
+      "profile": "nominal-188x120-RGB",
+      "n": 71,
+      "correct": 69,
+      "accuracy": 0.971830985915493,
+      "ringOrCrossFalsePositives": 0,
+      "negativeTotal": 35,
+      "httpMeanMs": 8.359549295774645,
+      "httpP95Ms": 9.463299999999975,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 7,
+        "cross→other": 2,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 7,
+          "total": 9,
+          "pred": 7,
+          "recall": 0.7777777777777778,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 37,
+          "recall": 1,
+          "precision": 0.9459459459459459
+        }
+      },
+      "errors": [
+        {
+          "scene": "cross",
+          "file": "nominal-188x120-RGB-33.ppm",
+          "truth": "cross",
+          "pred": "other",
+          "pose": {
+            "x": 1.0699999999999998,
+            "y": 1.515,
+            "a": 0.05235987755982988
+          },
+          "confidence": 0.32515151515151514
+        },
+        {
+          "scene": "cross",
+          "file": "nominal-188x120-RGB-35.ppm",
+          "truth": "cross",
+          "pred": "other",
+          "pose": {
+            "x": 1.3199999999999998,
+            "y": 1.525,
+            "a": -0.03490658503988659
+          },
+          "confidence": 0.3348062015503876
+        }
+      ]
+    },
+    {
+      "profile": "94x60-gray-black-edge",
+      "n": 71,
+      "correct": 70,
+      "accuracy": 0.9859154929577465,
+      "ringOrCrossFalsePositives": 0,
+      "negativeTotal": 35,
+      "httpMeanMs": 7.239570422535216,
+      "httpP95Ms": 8.602100000000064,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 8,
+        "figure8→other": 1,
+        "cross→cross": 9,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 8,
+          "total": 9,
+          "pred": 8,
+          "recall": 0.8888888888888888,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 36,
+          "recall": 1,
+          "precision": 0.9722222222222222
+        }
+      },
+      "errors": [
+        {
+          "scene": "eight",
+          "file": "94x60-gray-black-edge-20.ppm",
+          "truth": "figure8",
+          "pred": "other",
+          "pose": {
+            "x": 1.4300000000000002,
+            "y": 1.818,
+            "a": 0
+          },
+          "confidence": 0.3324932735426009
+        }
+      ]
+    },
+    {
+      "profile": "shadow-noise-blur-distortion",
+      "n": 71,
+      "correct": 71,
+      "accuracy": 1,
+      "ringOrCrossFalsePositives": 0,
+      "negativeTotal": 35,
+      "httpMeanMs": 8.496398591549294,
+      "httpP95Ms": 13.918100000000322,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 9,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 35,
+          "recall": 1,
+          "precision": 1
+        }
+      },
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,1102 @@
+{
+  "version": "QJ27-v1.0",
+  "time": "2026-12-29T11:48:16.753Z",
+  "node": "v24.16.0",
+  "checks": [
+    {
+      "name": "all geometry within arena and default official minimums",
+      "pass": true,
+      "data": {
+        "scenarios": 12
+      }
+    },
+    {
+      "name": "same-tangent figure8, road edges, flat discontinuity",
+      "pass": true
+    },
+    {
+      "name": "camera deterministic, calibrated projection, grayscale and disturbance",
+      "pass": true,
+      "data": {
+        "resolution": [
+          188,
+          120
+        ],
+        "deterministic": true
+      }
+    },
+    {
+      "name": "full two-lap geometry reference, gate disabled",
+      "pass": true,
+      "data": {
+        "distanceM": 74.87972233054538,
+        "t": 57.599786408111825,
+        "rings": {
+          "F8R": 2,
+          "F8L": 2,
+          "L1": 2
+        },
+        "missing": 0,
+        "estimatedRingPenalty": 0,
+        "crossOk": 4,
+        "crossFail": 0,
+        "zebra": 3,
+        "offRoadSec": 0,
+        "brickContacts": 0,
+        "gapIllegal": 0,
+        "coneOuter": 0,
+        "gatePass": 0,
+        "gateMiss": 0,
+        "rmsCm": 6.049296419465751e-15,
+        "maxCm": 8.881784197001252e-14,
+        "timedSec": 56.93333333333334,
+        "completed": true,
+        "notice": "geometric replay only; not a closed-loop policy"
+      }
+    },
+    {
+      "name": "judge negative: turned cross, missed ring, outside gap PVC",
+      "pass": true
+    },
+    {
+      "name": "relative sensor API contains no pose or topology",
+      "pass": true
+    },
+    {
+      "name": "PVC/silicone example friction and suction A/B same wheel commands",
+      "pass": true,
+      "data": {
+        "hi": {
+          "pathEnd": {
+            "x": 3.6294463833582524,
+            "y": 0.9861111934530868,
+            "a": 1.7531569044520696
+          },
+          "slipSec": 0.11666666666666665,
+          "slipDeg": 0,
+          "brakeM": 0.5370297185223993,
+          "normalN": 4.1202,
+          "downforceN": 0,
+          "traction": 8.828999999999999
+        },
+        "lo": {
+          "pathEnd": {
+            "x": 3.742197512491354,
+            "y": 0.7897650473008027,
+            "a": 1.7531569044520696
+          },
+          "slipSec": 1.7999999999999985,
+          "slipDeg": 33.79971695718356,
+          "brakeM": 0.6478470825075391,
+          "normalN": 4.1202,
+          "downforceN": 0,
+          "traction": 1.962
+        },
+        "suck": {
+          "pathEnd": {
+            "x": 3.6294463833582524,
+            "y": 0.9861111934530868,
+            "a": 1.7531569044520696
+          },
+          "slipSec": 0.11666666666666665,
+          "slipDeg": 0,
+          "brakeM": 0.5370297185223993,
+          "normalN": 7.120199978417601,
+          "downforceN": 2.9999999784176006,
+          "traction": 4.238214272867619
+        }
+      }
+    },
+    {
+      "name": "ramp slope changes camera and normal force",
+      "pass": true,
+      "data": {
+        "gradeDeg": 13.470097840838543,
+        "normalN": 4.0068599769872035
+      }
+    },
+    {
+      "name": "150kHz field: offset sign, centre, orientation ambiguity, cutoff and disabled",
+      "pass": true,
+      "data": {
+        "leftDeg": 11.395654497719999,
+        "rightDeg": -11.395654497719999,
+        "centerDeg": 0,
+        "reversedDeg": 10.484448055585657,
+        "reversedNote": "line phase ambiguity; not an absolute bearing",
+        "strength": [
+          18.24828759089467,
+          18.24828759089467,
+          18.788294228055943
+        ],
+        "cutoffDetected": false,
+        "saturated": true
+      }
+    },
+    {
+      "name": "nominal closed-loop left",
+      "pass": true
+    },
+    {
+      "name": "nominal closed-loop right",
+      "pass": true
+    },
+    {
+      "name": "nominal closed-loop cross",
+      "pass": true
+    },
+    {
+      "name": "nominal both-order figure8 closed-loop",
+      "pass": true
+    },
+    {
+      "name": "magnetic left/right offset closed-loop gate crossing",
+      "pass": true
+    }
+  ],
+  "recognition": [
+    {
+      "profile": "nominal-188x120-RGB",
+      "n": 71,
+      "correct": 69,
+      "accuracy": 0.971830985915493,
+      "ringFalsePositives": 0,
+      "negativeTotal": 35,
+      "meanMs": 2.370822535211266,
+      "p95Ms": 4.082699999999932,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 7,
+        "cross→other": 2,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 7,
+          "total": 9,
+          "pred": 7,
+          "recall": 0.7777777777777778,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 37,
+          "recall": 1,
+          "precision": 0.9459459459459459
+        }
+      },
+      "errors": [
+        {
+          "scene": "cross",
+          "truth": "cross",
+          "pred": "other",
+          "p": {
+            "x": 1.0699999999999998,
+            "y": 1.515,
+            "a": 0.05235987755982988
+          },
+          "conf": 0.32515151515151514
+        },
+        {
+          "scene": "cross",
+          "truth": "cross",
+          "pred": "other",
+          "p": {
+            "x": 1.3199999999999998,
+            "y": 1.525,
+            "a": -0.03490658503988659
+          },
+          "conf": 0.3348062015503876
+        }
+      ]
+    },
+    {
+      "profile": "94x60-gray-black-edge",
+      "n": 71,
+      "correct": 70,
+      "accuracy": 0.9859154929577465,
+      "ringFalsePositives": 0,
+      "negativeTotal": 35,
+      "meanMs": 2.135276056338049,
+      "p95Ms": 2.941100000000006,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 8,
+        "figure8→other": 1,
+        "cross→cross": 9,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 8,
+          "total": 9,
+          "pred": 8,
+          "recall": 0.8888888888888888,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 36,
+          "recall": 1,
+          "precision": 0.9722222222222222
+        }
+      },
+      "errors": [
+        {
+          "scene": "eight",
+          "truth": "figure8",
+          "pred": "other",
+          "p": {
+            "x": 1.4300000000000002,
+            "y": 1.818,
+            "a": 0
+          },
+          "conf": 0.33025112107623317
+        }
+      ]
+    },
+    {
+      "profile": "shadow-noise-blur-distortion",
+      "n": 71,
+      "correct": 71,
+      "accuracy": 1,
+      "ringFalsePositives": 0,
+      "negativeTotal": 35,
+      "meanMs": 1.9487478873239543,
+      "p95Ms": 2.3510000000001128,
+      "matrix": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 9,
+        "other→other": 35
+      },
+      "perClass": {
+        "ring_left": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "ring_right": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "figure8": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "cross": {
+          "tp": 9,
+          "total": 9,
+          "pred": 9,
+          "recall": 1,
+          "precision": 1
+        },
+        "other": {
+          "tp": 35,
+          "total": 35,
+          "pred": 35,
+          "recall": 1,
+          "precision": 1
+        }
+      },
+      "errors": []
+    }
+  ],
+  "closedLoop": [
+    {
+      "scene": "straight",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 171,
+      "t": 5.6999999999999895,
+      "lastPose": {
+        "x": 3.6141595855284683,
+        "y": 1.4281229359365943,
+        "a": -0.1348187389439099
+      },
+      "minEndM": 0.1375907850687388,
+      "renderMeanMs": 1.2865853801169462,
+      "algorithmMeanMs": 1.9329064327485594,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "normal"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 1,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.499678014574703,
+      "maxCm": 2.1877064063405616,
+      "timedSec": 0.5999999999999979,
+      "completed": false
+    },
+    {
+      "scene": "curve",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 250,
+      "t": 8.333333333333314,
+      "lastPose": {
+        "x": 4.458178049232456,
+        "y": 1.366556542247817,
+        "a": -0.28256339603056385
+      },
+      "minEndM": 0.14733387656829222,
+      "renderMeanMs": 1.3365656000000126,
+      "algorithmMeanMs": 2.0460983999999915,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "curve"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 4.152656571331417,
+      "maxCm": 7.970445139984278,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "left",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 503,
+      "t": 16.76666666666666,
+      "lastPose": {
+        "x": 3.3061148178857067,
+        "y": 1.7462249098150093,
+        "a": 0.01373667100377516
+      },
+      "minEndM": 0.1439346967828404,
+      "renderMeanMs": 1.7384536779323974,
+      "algorithmMeanMs": 2.2147781312127197,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "ring_left"
+        },
+        {
+          "t": 1.5333333333333348,
+          "stage": "ring_approach",
+          "pred": "ring_left"
+        },
+        {
+          "t": 3.433333333333331,
+          "stage": "ring_turn",
+          "pred": "ring_left"
+        },
+        {
+          "t": 14.166666666666627,
+          "stage": "lane",
+          "pred": "ring_left"
+        }
+      ],
+      "rings": {
+        "L1": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.6002277494761472,
+      "maxCm": 1.4750800188721536,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "right",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 503,
+      "t": 16.76666666666666,
+      "lastPose": {
+        "x": 3.309290789595988,
+        "y": 1.7629092444193513,
+        "a": -0.005419491868480566
+      },
+      "minEndM": 0.14130014325540904,
+      "renderMeanMs": 1.8565015904572408,
+      "algorithmMeanMs": 2.1977546719682337,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "ring_right"
+        },
+        {
+          "t": 1.5333333333333348,
+          "stage": "ring_approach",
+          "pred": "ring_right"
+        },
+        {
+          "t": 3.466666666666664,
+          "stage": "ring_turn",
+          "pred": "ring_right"
+        },
+        {
+          "t": 14.166666666666627,
+          "stage": "lane",
+          "pred": "ring_right"
+        }
+      ],
+      "rings": {
+        "R1": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.8956243976790559,
+      "maxCm": 1.6021164929218927,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "eight",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 832,
+      "t": 27.73333333333387,
+      "lastPose": {
+        "x": 3.5022604897394314,
+        "y": 1.7754204357487575,
+        "a": -0.20324062821399536
+      },
+      "minEndM": 0.1497702169018046,
+      "renderMeanMs": 1.7891671874999833,
+      "algorithmMeanMs": 2.243902884615385,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "figure8"
+        },
+        {
+          "t": 1.700000000000002,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 3.5333333333333306,
+          "stage": "ring_turn",
+          "pred": "cross"
+        },
+        {
+          "t": 25.0000000000004,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "rings": {
+        "F8R": 1,
+        "F8L": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 2.7140203640876948,
+      "maxCm": 7.054744412029318,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "eight",
+      "options": {
+        "order": -1
+      },
+      "sceneCfg": {
+        "order": -1
+      },
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 832,
+      "t": 27.73333333333387,
+      "lastPose": {
+        "x": 3.5037070930967826,
+        "y": 1.8281468027205694,
+        "a": 0.2409011828725335
+      },
+      "minEndM": 0.1489760286542236,
+      "renderMeanMs": 1.483675600961522,
+      "algorithmMeanMs": 2.143032692307685,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "figure8"
+        },
+        {
+          "t": 1.700000000000002,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 3.5333333333333306,
+          "stage": "ring_turn",
+          "pred": "cross"
+        },
+        {
+          "t": 25.0000000000004,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "rings": {
+        "F8L": 1,
+        "F8R": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 2.751034189655445,
+      "maxCm": 7.184833425593232,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "cross",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 161,
+      "t": 5.366666666666657,
+      "lastPose": {
+        "x": 3.35584815776782,
+        "y": 1.5,
+        "a": 2.1916765618698128e-16
+      },
+      "minEndM": 0.14415184223217992,
+      "renderMeanMs": 1.2011329192545819,
+      "algorithmMeanMs": 1.9434478260869434,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 1,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0,
+      "maxCm": 0,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "gap",
+      "options": {
+        "allowStraightGap": true
+      },
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 189,
+      "t": 6.299999999999987,
+      "lastPose": {
+        "x": 3.6613341940805704,
+        "y": 1.4469454030010813,
+        "a": -0.07374980635315813
+      },
+      "minEndM": 0.13869944590412367,
+      "renderMeanMs": 1.4492640211639483,
+      "algorithmMeanMs": 1.9980179894180419,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "normal"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.03872194315930724,
+      "maxCm": 0.3054596998918635,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "ramp",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": true,
+      "stop": "end",
+      "frames": 166,
+      "t": 5.5333333333333234,
+      "lastPose": {
+        "x": 3.4090730869307637,
+        "y": 1.45,
+        "a": 2.0852345887395875e-16
+      },
+      "minEndM": 0.14092691306923655,
+      "renderMeanMs": 6.823926506023946,
+      "algorithmMeanMs": 2.1854849397592284,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "normal"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0,
+      "maxCm": 0,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "obstacle",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": false,
+      "stop": "end",
+      "frames": 179,
+      "t": 5.966666666666655,
+      "lastPose": {
+        "x": 3.605977787112998,
+        "y": 1.5851644789491979,
+        "a": 0.4277315493223155
+      },
+      "minEndM": 0.14825295405029026,
+      "renderMeanMs": 5.956045251396662,
+      "algorithmMeanMs": 1.9948698324022485,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "obstacle"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 1,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 4.275966973065657,
+      "maxCm": 9.274469601705682,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "magnetic",
+      "options": {
+        "magAssist": true
+      },
+      "sceneCfg": {
+        "magStartOffset": -0.25
+      },
+      "conditions": {
+        "magEnabled": true
+      },
+      "success": true,
+      "stop": "end",
+      "frames": 272,
+      "t": 9.066666666666645,
+      "lastPose": {
+        "x": 3.95409702446816,
+        "y": 1.5719180164925262,
+        "a": 0.027674453136747847
+      },
+      "minEndM": 0.14754008850482392,
+      "renderMeanMs": 4.911322794117522,
+      "algorithmMeanMs": 2.2040371323529837,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "gap"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 1,
+      "gateMiss": 0,
+      "rmsCm": 1.103212415220215,
+      "maxCm": 1.8863724900936019,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "magnetic",
+      "options": {
+        "magAssist": true
+      },
+      "sceneCfg": {
+        "magStartOffset": 0.25
+      },
+      "conditions": {
+        "magEnabled": true
+      },
+      "success": true,
+      "stop": "end",
+      "frames": 272,
+      "t": 9.066666666666645,
+      "lastPose": {
+        "x": 3.954128655203037,
+        "y": 1.527405784761051,
+        "a": -0.02539859584866002
+      },
+      "minEndM": 0.14761079836901603,
+      "renderMeanMs": 4.012039338235407,
+      "algorithmMeanMs": 2.134770588235289,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "gap"
+        }
+      ],
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 1,
+      "gateMiss": 0,
+      "rmsCm": 1.173667075057233,
+      "maxCm": 1.9638110511955853,
+      "timedSec": null,
+      "completed": false
+    },
+    {
+      "scene": "full",
+      "options": {},
+      "sceneCfg": {},
+      "conditions": {},
+      "success": false,
+      "stop": "bounds",
+      "frames": 2114,
+      "t": 70.46666666666523,
+      "lastPose": {
+        "x": 7.057199909902152,
+        "y": 3.4376117026036535,
+        "a": -0.011105862105203514
+      },
+      "minEndM": 0.023428803222874158,
+      "renderMeanMs": 8.017248060548704,
+      "algorithmMeanMs": 2.241285950804154,
+      "stageChanges": [
+        {
+          "t": 0.03333333333333333,
+          "stage": "lane",
+          "pred": "zebra"
+        },
+        {
+          "t": 6.733333333333319,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 8.666666666666647,
+          "stage": "ring_turn",
+          "pred": "normal"
+        },
+        {
+          "t": 30.100000000000655,
+          "stage": "lane",
+          "pred": "figure8"
+        },
+        {
+          "t": 41.0666666666669,
+          "stage": "ring_approach",
+          "pred": "ring_left"
+        },
+        {
+          "t": 42.866666666666795,
+          "stage": "ring_turn",
+          "pred": "ring_left"
+        },
+        {
+          "t": 53.59999999999952,
+          "stage": "lane",
+          "pred": "ring_left"
+        }
+      ],
+      "rings": {
+        "F8R": 1,
+        "F8L": 0,
+        "L1": 1
+      },
+      "missing": 4,
+      "estimatedRingPenalty": 120,
+      "crossOk": 1,
+      "crossFail": 1,
+      "zebra": 1,
+      "offRoadSec": 0.6333333333333333,
+      "brickContacts": 1,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 6.8078054170900115,
+      "maxCm": 64.32732852031862,
+      "timedSec": 69.06666666666523,
+      "completed": false
+    }
+  ],
+  "dynamics": {
+    "hi": {
+      "pathEnd": {
+        "x": 3.6294463833582524,
+        "y": 0.9861111934530868,
+        "a": 1.7531569044520696
+      },
+      "slipSec": 0.11666666666666665,
+      "slipDeg": 0,
+      "brakeM": 0.5370297185223993,
+      "normalN": 4.1202,
+      "downforceN": 0,
+      "traction": 8.828999999999999
+    },
+    "lo": {
+      "pathEnd": {
+        "x": 3.742197512491354,
+        "y": 0.7897650473008027,
+        "a": 1.7531569044520696
+      },
+      "slipSec": 1.7999999999999985,
+      "slipDeg": 33.79971695718356,
+      "brakeM": 0.6478470825075391,
+      "normalN": 4.1202,
+      "downforceN": 0,
+      "traction": 1.962
+    },
+    "suck": {
+      "pathEnd": {
+        "x": 3.6294463833582524,
+        "y": 0.9861111934530868,
+        "a": 1.7531569044520696
+      },
+      "slipSec": 0.11666666666666665,
+      "slipDeg": 0,
+      "brakeM": 0.5370297185223993,
+      "normalN": 7.120199978417601,
+      "downforceN": 2.9999999784176006,
+      "traction": 4.238214272867619
+    }
+  },
+  "electromagnetic": {
+    "signal": {
+      "leftDeg": 11.395654497719999,
+      "rightDeg": -11.395654497719999,
+      "centerDeg": 0,
+      "reversedDeg": 10.484448055585657,
+      "reversedNote": "line phase ambiguity; not an absolute bearing",
+      "strength": [
+        18.24828759089467,
+        18.24828759089467,
+        18.788294228055943
+      ],
+      "cutoffDetected": false,
+      "saturated": true
+    }
+  },
+  "reference": {
+    "distanceM": 74.87972233054538,
+    "t": 57.599786408111825,
+    "rings": {
+      "F8R": 2,
+      "F8L": 2,
+      "L1": 2
+    },
+    "missing": 0,
+    "estimatedRingPenalty": 0,
+    "crossOk": 4,
+    "crossFail": 0,
+    "zebra": 3,
+    "offRoadSec": 0,
+    "brickContacts": 0,
+    "gapIllegal": 0,
+    "coneOuter": 0,
+    "gatePass": 0,
+    "gateMiss": 0,
+    "rmsCm": 6.049296419465751e-15,
+    "maxCm": 8.881784197001252e-14,
+    "timedSec": 56.93333333333334,
+    "completed": true,
+    "notice": "geometric replay only; not a closed-loop policy"
+  },
+  "passed": 14,
+  "failed": 0
+}

@@ -1,0 +1,631 @@
+{
+  "mode": "external independent Python HTTP closed-loop",
+  "health": {
+    "status": "ok",
+    "input": "pixels + relative sensors only",
+    "policy": "algorithm.policy.Policy",
+    "calibration": {
+      "version": "QJ27-1",
+      "note": "示例相机和算法参数；真实安装需标定",
+      "camera": {
+        "w": 188,
+        "h": 120,
+        "height": 0.23,
+        "forward": 0.085,
+        "pitch": 35,
+        "hfov": 100,
+        "fps": 30,
+        "distortion": 0,
+        "gray": false
+      },
+      "options": {
+        "laneWidth": 0.45,
+        "speed": 0.55,
+        "ringSpeed": 0.35,
+        "lookahead": 0.43,
+        "order": 1,
+        "allowStraightGap": false,
+        "maxGap": 0.85,
+        "magAssist": true,
+        "magAxisDeg": 0,
+        "magPhaseBias": 0,
+        "pidKp": 0,
+        "pidKi": 0,
+        "pidKd": 0
+      },
+      "vehicle": {
+        "track": 0.155,
+        "axle": 0.175,
+        "encoderScale": null,
+        "gyroBias": null,
+        "gainsCalibrated": false
+      }
+    }
+  },
+  "scenes": [
+    {
+      "scenario": "straight",
+      "stop": "end",
+      "success": true,
+      "frames": 171,
+      "t": 5.6999999999999895,
+      "pose": {
+        "x": 3.6141595855284683,
+        "y": 1.4281229359365943,
+        "a": -0.1348187389439099
+      },
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 1,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.499678014574703,
+      "maxCm": 2.1877064063405616,
+      "timedSec": 0.5999999999999979,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "normal"
+        }
+      ],
+      "firstFailure": null,
+      "recognitionConfusion": {
+        "normal→normal": 72,
+        "normal→zebra": 22,
+        "zebra→zebra": 26,
+        "zebra→gap": 22,
+        "normal→gap": 26,
+        "normal→cross": 1,
+        "normal→entry": 2
+      },
+      "httpMeanMs": 8.176598830409358,
+      "httpP95Ms": 9.708999999999975
+    },
+    {
+      "scenario": "left",
+      "stop": "end",
+      "success": true,
+      "frames": 503,
+      "t": 16.76666666666666,
+      "pose": {
+        "x": 3.3061148178857067,
+        "y": 1.7462249098150093,
+        "a": 0.01373667100377516
+      },
+      "rings": {
+        "L1": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.6002277494761472,
+      "maxCm": 1.4750800188721536,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "ring_left"
+        },
+        {
+          "t": 1.5000000000000013,
+          "stage": "ring_approach",
+          "pred": "ring_left"
+        },
+        {
+          "t": 3.3999999999999977,
+          "stage": "ring_turn",
+          "pred": "ring_left"
+        },
+        {
+          "t": 14.133333333333294,
+          "stage": "lane",
+          "pred": "ring_left"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 405,
+        "t": 13.499999999999963,
+        "pose": {
+          "x": 1.6856339380682697,
+          "y": 1.70802806556682,
+          "a": 0.36957648607309634
+        }
+      },
+      "recognitionConfusion": {
+        "normal→ring_left": 88,
+        "ring_left→ring_left": 59,
+        "ring_left→normal": 3,
+        "normal→curve": 252,
+        "normal→normal": 35,
+        "normal→cross": 8,
+        "ring_left→curve": 4,
+        "normal→gap": 51,
+        "normal→entry": 3
+      },
+      "httpMeanMs": 8.528015308151094,
+      "httpP95Ms": 10.735799999999472
+    },
+    {
+      "scenario": "right",
+      "stop": "end",
+      "success": true,
+      "frames": 503,
+      "t": 16.76666666666666,
+      "pose": {
+        "x": 3.309290789595988,
+        "y": 1.7629092444193513,
+        "a": -0.005419491868480566
+      },
+      "rings": {
+        "R1": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0.8956243976790559,
+      "maxCm": 1.6021164929218927,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "ring_right"
+        },
+        {
+          "t": 1.5000000000000013,
+          "stage": "ring_approach",
+          "pred": "ring_right"
+        },
+        {
+          "t": 3.433333333333331,
+          "stage": "ring_turn",
+          "pred": "ring_right"
+        },
+        {
+          "t": 14.133333333333294,
+          "stage": "lane",
+          "pred": "ring_right"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 405,
+        "t": 13.499999999999963,
+        "pose": {
+          "x": 1.6888817420759021,
+          "y": 1.778495049337223,
+          "a": -0.36642633032840694
+        }
+      },
+      "recognitionConfusion": {
+        "normal→ring_right": 90,
+        "ring_right→ring_right": 59,
+        "ring_right→normal": 3,
+        "normal→curve": 252,
+        "normal→normal": 35,
+        "normal→cross": 7,
+        "ring_right→curve": 4,
+        "normal→gap": 50,
+        "normal→entry": 3
+      },
+      "httpMeanMs": 8.249049304174871,
+      "httpP95Ms": 10.725599999999758
+    },
+    {
+      "scenario": "eight",
+      "stop": "end",
+      "success": true,
+      "frames": 832,
+      "t": 27.73333333333387,
+      "pose": {
+        "x": 3.5022604897394314,
+        "y": 1.7754204357487575,
+        "a": -0.20324062821399536
+      },
+      "rings": {
+        "F8R": 1,
+        "F8L": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 2.7140203640876948,
+      "maxCm": 7.054744412029318,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "figure8"
+        },
+        {
+          "t": 1.6666666666666685,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 3.4999999999999973,
+          "stage": "ring_turn",
+          "pred": "cross"
+        },
+        {
+          "t": 24.966666666667066,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 410,
+        "t": 13.666666666666629,
+        "pose": {
+          "x": 1.7832713086344423,
+          "y": 1.8416127346627151,
+          "a": -0.3747002434484823
+        }
+      },
+      "recognitionConfusion": {
+        "normal→figure8": 67,
+        "figure8→figure8": 62,
+        "figure8→normal": 5,
+        "normal→normal": 155,
+        "normal→cross": 79,
+        "normal→curve": 362,
+        "normal→ring_right": 26,
+        "normal→ring_left": 24,
+        "figure8→curve": 1,
+        "normal→gap": 50,
+        "normal→entry": 1
+      },
+      "httpMeanMs": 8.631578846153799,
+      "httpP95Ms": 11.303399999998874
+    },
+    {
+      "scenario": "eight:left",
+      "stop": "end",
+      "success": true,
+      "frames": 832,
+      "t": 27.73333333333387,
+      "pose": {
+        "x": 3.5037070930967826,
+        "y": 1.8281468027205694,
+        "a": 0.2409011828725335
+      },
+      "rings": {
+        "F8L": 1,
+        "F8R": 1
+      },
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 2.751034189655445,
+      "maxCm": 7.184833425593232,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "figure8"
+        },
+        {
+          "t": 1.6666666666666685,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 3.4999999999999973,
+          "stage": "ring_turn",
+          "pred": "cross"
+        },
+        {
+          "t": 24.966666666667066,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 410,
+        "t": 13.666666666666629,
+        "pose": {
+          "x": 1.783402967652933,
+          "y": 1.7589203770104134,
+          "a": 0.37456392895142543
+        }
+      },
+      "recognitionConfusion": {
+        "normal→figure8": 67,
+        "figure8→figure8": 62,
+        "figure8→normal": 6,
+        "normal→normal": 160,
+        "normal→cross": 78,
+        "normal→curve": 362,
+        "normal→ring_left": 24,
+        "normal→ring_right": 23,
+        "normal→gap": 49,
+        "normal→entry": 1
+      },
+      "httpMeanMs": 8.332434375000052,
+      "httpP95Ms": 10.611699999997654
+    },
+    {
+      "scenario": "cross",
+      "stop": "end",
+      "success": true,
+      "frames": 161,
+      "t": 5.366666666666657,
+      "pose": {
+        "x": 3.35584815776782,
+        "y": 1.5,
+        "a": 2.1916765618698128e-16
+      },
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 1,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 0,
+      "maxCm": 0,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "cross"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 33,
+        "t": 1.1,
+        "pose": {
+          "x": 1.0474497866668924,
+          "y": 1.5,
+          "a": 0
+        }
+      },
+      "recognitionConfusion": {
+        "normal→cross": 25,
+        "normal→figure8": 2,
+        "cross→cross": 43,
+        "cross→normal": 5,
+        "normal→normal": 34,
+        "normal→gap": 49,
+        "normal→entry": 3
+      },
+      "httpMeanMs": 7.888009937888133,
+      "httpP95Ms": 8.901300000001356
+    },
+    {
+      "scenario": "magnetic",
+      "stop": "end",
+      "success": true,
+      "frames": 272,
+      "t": 9.066666666666645,
+      "pose": {
+        "x": 3.95409702446816,
+        "y": 1.5719180164925264,
+        "a": 0.027674453136747944
+      },
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 1,
+      "gateMiss": 0,
+      "rmsCm": 1.1032124152202343,
+      "maxCm": 1.886372490093624,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "gap"
+        }
+      ],
+      "firstFailure": null,
+      "recognitionConfusion": {
+        "normal→gap": 131,
+        "normal→entry": 90,
+        "normal→normal": 50,
+        "normal→curve": 1
+      },
+      "httpMeanMs": 8.491971323529443,
+      "httpP95Ms": 11.429199999998673
+    },
+    {
+      "scenario": "magnetic:right",
+      "stop": "end",
+      "success": true,
+      "frames": 272,
+      "t": 9.066666666666645,
+      "pose": {
+        "x": 3.954128655203037,
+        "y": 1.527405784761051,
+        "a": -0.02539859584866002
+      },
+      "rings": {},
+      "missing": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 1,
+      "gateMiss": 0,
+      "rmsCm": 1.173667075057233,
+      "maxCm": 1.9638110511955853,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "gap"
+        }
+      ],
+      "firstFailure": null,
+      "recognitionConfusion": {
+        "normal→gap": 132,
+        "normal→entry": 89,
+        "normal→normal": 51
+      },
+      "httpMeanMs": 8.42331360294092,
+      "httpP95Ms": 10.859799999998359
+    },
+    {
+      "scenario": "full",
+      "stop": "timeout",
+      "success": false,
+      "frames": 1800,
+      "t": 59.999999999999154,
+      "pose": {
+        "x": 4.005912045378694,
+        "y": 2.2136782851202446,
+        "a": -3.0262841303447163
+      },
+      "rings": {
+        "F8R": 0,
+        "F8L": 0,
+        "L1": 0
+      },
+      "missing": 6,
+      "estimatedRingPenalty": 180,
+      "crossOk": 1,
+      "crossFail": 0,
+      "zebra": 1,
+      "offRoadSec": 5.066666666666658,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 13.197808028949437,
+      "maxCm": 52.048261904766825,
+      "timedSec": 58.599999999999156,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "cross"
+        },
+        {
+          "t": 6.966666666666652,
+          "stage": "ring_approach",
+          "pred": "figure8"
+        },
+        {
+          "t": 8.233333333333315,
+          "stage": "ring_turn",
+          "pred": "figure8"
+        },
+        {
+          "t": 30.166666666667325,
+          "stage": "lane",
+          "pred": "curve"
+        }
+      ],
+      "firstFailure": {
+        "reason": "missed_or_wrong_class",
+        "frame": 41,
+        "t": 1.3666666666666676,
+        "pose": {
+          "x": 6.186475835505348,
+          "y": 3.17368548091971,
+          "a": 3.079170341759084
+        }
+      },
+      "recognitionConfusion": {
+        "entry→cross": 13,
+        "entry→zebra": 2,
+        "entry→figure8": 1,
+        "zebra→cross": 14,
+        "zebra→zebra": 1,
+        "cross→cross": 12,
+        "cross→normal": 6,
+        "normal→normal": 511,
+        "normal→curve": 639,
+        "normal→ring_right": 158,
+        "figure8→normal": 21,
+        "figure8→figure8": 11,
+        "normal→figure8": 226,
+        "normal→ring_left": 41,
+        "figure8→ring_right": 1,
+        "normal→cross": 54,
+        "normal→gap": 61,
+        "ramp→normal": 20,
+        "ramp→ring_left": 3,
+        "ramp→curve": 4,
+        "normal→zebra": 1
+      },
+      "httpMeanMs": 9.73017577777774,
+      "httpP95Ms": 14.606299999999464
+    }
+  ]
+}
