@@ -5,11 +5,23 @@ const PI=Math.PI,TAU=2*PI,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),norm=S.norm;
 const hypot=Math.hypot, d2=(a,b)=>Math.pow(a.x-b.x,2)+Math.pow(a.y-b.y,2);
 const DEFAULT_CAMERA={w:188,h:120,height:.23,forward:.085,pitch:35,hfov:100,fps:30,distortion:0,gray:false};
 const DEFAULT_ENV={seed:27,edge:false,brightness:1,shadow:0,noise:.7,glare:0,blur:0,dropout:0};
-const DEFAULT_CAR={track:.155,axle:.175,length:.235,width:.190,wheelDiameter:.060,maxSpeed:2,maxAccel:2.5,maxOmega:8,imuBias:0,encoderNoise:0,mass:.42,muStatic:.90,muKinetic:.72,blueGrip:.70,rolling:.025,motorTau:.065,yawTau:.045,gripScale:1,slipPatch:0,suction:false,downforceN:2.0,fanTau:.16};
+const DEFAULT_CAR={track:.155,axle:.175,length:.235,width:.190,rear:.05,height:.26,tireWidth:.036,leftGain:1,rightGain:1,deadZone:0,wheelDiameter:.060,maxSpeed:2,maxAccel:2.5,maxOmega:8,imuBias:0,encoderNoise:0,mass:.42,muStatic:.90,muKinetic:.72,blueGrip:.70,rolling:.025,motorTau:.065,yawTau:.045,gripScale:1,slipPatch:0,suction:false,downforceN:2.0,fanTau:.16};
 function hash(n){n|=0;n^=n>>>16;n=Math.imul(n,0x7feb352d);n^=n>>>15;n=Math.imul(n,0x846ca68b);return (n^(n>>>16))>>>0;}
 function random(n){return hash(n)/4294967295;}
-function projection(camera){let f=camera.w/(2*Math.tan(S.deg(camera.hfov)/2)),p=S.deg(camera.pitch);return {f,cp:Math.cos(p),sp:Math.sin(p),cx:(camera.w-1)/2,cy:(camera.h-1)/2};}
-function projectFlat(camera,x,y){const {f,cp,sp,cx,cy}=projection(camera),dx=x-camera.forward,cz=dx*cp+camera.height*sp;if(cz<=.0001)return null;const u=y/cz,v=(-dx*sp+camera.height*cp)/cz,k=1+camera.distortion*(u*u+v*v);return [cx+f*u*k,cy+f*v*k];}
+function projection(camera){
+ const f=camera.w/(2*Math.tan(S.deg(camera.hfov)/2)),p=S.deg(camera.pitch);
+ return {f,fx:camera.fx??f,fy:camera.fy??f,cp:Math.cos(p),sp:Math.sin(p),
+  cx:camera.cx??(camera.w-1)/2,cy:camera.cy??(camera.h-1)/2};
+}
+function projectFlat(camera,x,y){
+ const {fx,fy,cp,sp,cx,cy}=projection(camera),dx=x-camera.forward,dy=y-(camera.side??0);
+ const a=S.deg(camera.yaw??0),b=S.deg(camera.roll??0),xx=dx*Math.cos(a)+dy*Math.sin(a),cz=xx*cp+camera.height*sp;
+ if(cz<=.0001)return null;
+ const r=(dy*Math.cos(a)-dx*Math.sin(a))/cz,d=(-xx*sp+camera.height*cp)/cz;
+ const u=r*Math.cos(b)+d*Math.sin(b),v=d*Math.cos(b)-r*Math.sin(b),r2=u*u+v*v;
+ const k=1+r2*((camera.distortion??0)+(camera.k2??0)*r2),p1=camera.p1??0,p2=camera.p2??0;
+ return [cx+fx*(u*k+2*p1*u*v+p2*(r2+2*u*u)),cy+fy*(v*k+p1*(r2+2*v*v)+2*p2*u*v)];
+}
 function local(o,x,y){const c=Math.cos(o.a??0),s=Math.sin(o.a??0),dx=x-o.x,dy=y-o.y;return [dx*c+dy*s,-dx*s+dy*c];}
 function rampHeight(r,x,y){const [u,v]=local(r,x,y);if(Math.abs(v)>r.w/2||Math.abs(u)>r.l/2)return 0;let t=r.l/2-Math.abs(u),run=r.l*.36;return r.h*(t>=run?1:0.5-0.5*Math.cos(PI*t/run));}
 function terrainHeight(scene,x,y){let z=0;for(const r of scene.ramps)z=Math.max(z,rampHeight(r,x,y));return z;}
@@ -58,13 +70,38 @@ function rampHit(r,dx,dy,dz,px,py,pz,maxT){let [x,y]=local(r,px,py),ca=Math.cos(
  const fn=t=>pz+t*dz-rampHeight(r,px+t*dx,py+t*dy);let lo=q[0],hi=q[1],prior=fn(lo);
  if(prior<=1e-8)return lo;
  for(let j=1;j<=10;j++){let t=q[0]+(hi-q[0])*j/10,cur=fn(t);if(cur<=0){let a=lo,b=t;for(let n=0;n<7;n++){let m=(a+b)/2;if(fn(m)>0)a=m;else b=m;}return b;}lo=t;prior=cur;}return Infinity;}
-function actualCam(scene,p,camera,car){const ca=Math.cos(p.a),sa=Math.sin(p.a),z0=terrainHeight(scene,p.x,p.y),z1=terrainHeight(scene,p.x+car.axle*ca,p.y+car.axle*sa),slope=Math.atan2(z1-z0,car.axle);
- return {x:p.x+camera.forward*ca,y:p.y+camera.forward*sa,z:z0+camera.height+camera.forward*Math.tan(slope),pitch:camera.pitch-slope*180/PI,ca,sa};}
+function floorHeight(surface,x,y){
+ let h=terrainHeight(surface.scene,x,y);
+ if(surface.env.magEnabled)for(const gate of surface.scene.gates??[]){
+  const [u,v]=local(gate,x,y);
+  if(Math.abs(v)<gate.width/2)h+=.004*clamp((.08-Math.abs(u))/.06,0,1);
+ }
+ return h;
+}
+function actualCam(surface,p,camera,car){
+ const c=Math.cos(p.a),s=Math.sin(p.a),side=camera.side??0;
+ const z0=floorHeight(surface,p.x,p.y),z1=floorHeight(surface,p.x+car.axle*c,p.y+car.axle*s);
+ const slope=Math.asin(clamp((z1-z0)/car.axle,-1,1)),yaw=p.a+S.deg(camera.yaw??0);
+ const f=camera.forward*Math.cos(slope)-camera.height*Math.sin(slope);
+ return {x:p.x+f*c-side*s,y:p.y+f*s+side*c,z:z0+camera.height*Math.cos(slope)+camera.forward*Math.sin(slope),
+  pitch:camera.pitch-slope*180/PI,ca:Math.cos(yaw),sa:Math.sin(yaw)};
+}
 function render(surface,p,camera={},env={},frameIndex=0,car={}){
- camera={...DEFAULT_CAMERA,...camera};env={...DEFAULT_ENV,...env};car={...DEFAULT_CAR,...car};let {scene}=surface,{w,h}=camera;w=Math.round(w);h=Math.round(h);const rgb=new Uint8ClampedArray(w*h*3),gray=new Uint8ClampedArray(w*h),cam=actualCam(scene,p,camera,car);const {f,cp,sp,cx,cy}=projection({...camera,pitch:cam.pitch}),ca=cam.ca,sa=cam.sa,px=cam.x,py=cam.y,pz=cam.z,col=[0,0,0];
+ camera={...DEFAULT_CAMERA,...camera};env={...DEFAULT_ENV,...env};car={...DEFAULT_CAR,...car};let {scene}=surface,{w,h}=camera;w=Math.round(w);h=Math.round(h);const rgb=new Uint8ClampedArray(w*h*3),gray=new Uint8ClampedArray(w*h),cam=actualCam(surface,p,camera,car);const {fx,fy,cp,sp,cx,cy}=projection({...camera,pitch:cam.pitch}),ca=cam.ca,sa=cam.sa,px=cam.x,py=cam.y,pz=cam.z,col=[0,0,0];
  const nearBricks=scene.bricks.filter(o=>hypot(o.x-px,o.y-py)<5),nearCones=scene.cones.filter(o=>hypot(o.x-px,o.y-py)<5),gateParts=[];if(env.magEnabled){for(const g of scene.gates??[]){let side=(g.width??.36)/2+.012,ca=Math.cos(g.a),sa=Math.sin(g.a);for(let sg of [-1,1])gateParts.push({x:g.x-sa*side*sg,y:g.y+ca*side*sg,a:g.a,l:.024,w:.024,h:g.height??.36});gateParts.push({x:g.x,y:g.y,a:g.a,l:.024,w:(g.width??.36)+.048,h:.024,z0:g.height??.36},{x:g.x,y:g.y,a:g.a,l:.16,w:(g.width??.36)+.048,h:.004});}}
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,u=(x-cx)/f,v=(y-cy)/f;
-  if(camera.distortion){const uu=u,vv=v;for(let j=0;j<3;j++){let k=1+camera.distortion*(u*u+v*v);if(Math.abs(k)<.15)break;u=uu/k;v=vv/k;}}
+ const roll=S.deg(camera.roll??0),cr=Math.cos(roll),sr=Math.sin(roll);
+ const k2=camera.k2??0,p1=camera.p1??0,p2=camera.p2??0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,u=(x-cx)/fx,v=(y-cy)/fy;
+  if(camera.distortion||k2||p1||p2){
+   const uu=u,vv=v;
+   for(let j=0;j<6;j++){
+    const r2=u*u+v*v,k=1+r2*(camera.distortion+k2*r2);
+    if(k<.15)break;
+    const a=2*p1*u*v+p2*(r2+2*u*u),b=p1*(r2+2*v*v)+2*p2*u*v;
+    u=(uu-a)/k;v=(vv-b)/k;
+   }
+  }
+  const right=cr*u-sr*v;v=sr*u+cr*v;u=right;
   let z=-sp-v*cp,g=cp-v*sp,dx=ca*g-sa*u,dy=sa*g+ca*u,t=z<-.0001?Math.min(12,-pz/z):12,kind=0;
   for(const r of scene.ramps){const tt=rampHit(r,dx,dy,z,px,py,pz,t);if(tt<t){t=tt;kind=1;}}
   for(const o of nearBricks){const tt=boxHit(o,dx,dy,z,px,py,pz,t);if(tt<t){t=tt;kind=2;}}
@@ -89,10 +126,11 @@ class Vehicle{
  constructor(p,car={},surface=null){this.car={...DEFAULT_CAR,...car};this.surface=surface;this.reset(p);}
  reset(p){this.p={...p};this.vl=0;this.vr=0;this.v=0;this.omega=0;this.velA=p.a;this.dist=0;this.gyro=0;this.t=0;this.left=0;this.right=0;this.downN=0;this.slip=0;this.slipAngle=0;this.gripLimited=false;this.tractionA=0;this.grade=0;this.mu=0;this.normalN=0;this.slipSec=0;}
  command(cmd,dt){
-  const c=this.car;let l=clamp(Number.isFinite(cmd.left)?cmd.left:0,-c.maxSpeed,c.maxSpeed),r=clamp(Number.isFinite(cmd.right)?cmd.right:0,-c.maxSpeed,c.maxSpeed),diff=clamp(l-r,-c.maxOmega*c.track,c.maxOmega*c.track),avg=(l+r)/2;l=avg+diff/2;r=avg-diff/2;
+  const c=this.car;const drive=(v,gain)=>Math.abs(v)>c.deadZone?clamp(v*gain,-c.maxSpeed,c.maxSpeed):0;
+  let l=drive(cmd.left,c.leftGain),r=drive(cmd.right,c.rightGain),diff=clamp(l-r,-c.maxOmega*c.track,c.maxOmega*c.track),avg=(l+r)/2;l=avg+diff/2;r=avg-diff/2;
   const mt=1-Math.exp(-dt/Math.max(.008,c.motorTau));this.vl+=clamp((l-this.vl)*mt,-c.maxAccel*dt,c.maxAccel*dt);this.vr+=clamp((r-this.vr)*mt,-c.maxAccel*dt,c.maxAccel*dt);
   const vw=(this.vl+this.vr)/2,ww=(this.vl-this.vr)/c.track,pa=this.p.a,ca=Math.cos(pa),sa=Math.sin(pa),scene=this.surface?.scene;let onPvc=true,grade=0,patch=1;
-  if(scene){let tires=this.contact().slice(0,2),n=tires.filter(p=>this.surface.roadAt(p.x,p.y)).length;onPvc=n===2;const z0=terrainHeight(scene,this.p.x,this.p.y),zf=terrainHeight(scene,this.p.x+c.axle*ca,this.p.y+c.axle*sa);grade=Math.atan2(zf-z0,c.axle);let px=(this.p.x-scene.w*.48)/.36,py=(this.p.y-scene.h*.6)/.80;patch=1-clamp(c.slipPatch,0,.85)*Math.exp(-px*px-py*py);}
+  if(scene){let tires=this.contact().slice(0,2),n=tires.filter(p=>this.surface.roadAt(p.x,p.y)).length;onPvc=n===2;const z0=floorHeight(this.surface,this.p.x,this.p.y),zf=floorHeight(this.surface,this.p.x+c.axle*ca,this.p.y+c.axle*sa);grade=Math.atan2(zf-z0,c.axle);let px=(this.p.x-scene.w*.48)/.36,py=(this.p.y-scene.h*.6)/.80;patch=1-clamp(c.slipPatch,0,.85)*Math.exp(-px*px-py*py);}
   this.grade=grade;let mat=(onPvc?1:c.blueGrip)*c.gripScale*patch;
   this.downN+=((c.suction?Math.max(0,c.downforceN):0)-this.downN)*(1-Math.exp(-dt/Math.max(.015,c.fanTau)));
   const m=Math.max(.08,c.mass),g=9.81,N=m*g*Math.cos(grade)+this.downN;this.normalN=N;
@@ -125,24 +163,95 @@ class RouteReplay{
 function label(scene,p){let best=null;
  for(const f of scene.features){const delta=norm(p.a-f.a);if(Math.abs(delta)>S.deg(24))continue;const [u,v]=local(f,p.x,p.y);let d=-u;if(d>=.20&&d<=1.08&&Math.abs(v)<.20){if(!best||d<best.d)best={type:f.type,id:f.id,d};}}
  return best?.type??'normal';}
+// The pose origin is the midpoint of the driven axle, not the body centre.
+function bodyBox(p,car){
+ const f=car.length/2-car.rear;
+ return {x:p.x+f*Math.cos(p.a),y:p.y+f*Math.sin(p.a),a:p.a,l:car.length,w:car.width};
+}
+function extent(box,a){
+ return (box.l*Math.abs(Math.cos(a-box.a))+box.w*Math.abs(Math.sin(a-box.a)))/2;
+}
+function overlaps(a,b){
+ const dx=a.x-b.x,dy=a.y-b.y;
+ for(const axis of [a.a,a.a+PI/2,b.a,b.a+PI/2])
+  if(Math.abs(dx*Math.cos(axis)+dy*Math.sin(axis))>extent(a,axis)+extent(b,axis))return false;
+ return true;
+}
+function hitsGate(box,car,g){
+ const [u,v]=local(g,box.x,box.y);
+ if(Math.abs(u)>extent(box,g.a)+.012)return false;
+ for(const sign of [-1,1]){
+  const offset=sign*(g.width/2+.012);
+  if(overlaps(box,{x:g.x-Math.sin(g.a)*offset,y:g.y+Math.cos(g.a)*offset,a:g.a,l:.024,w:.024}))return true;
+ }
+ return Math.abs(v)<g.width/2+extent(box,g.a+PI/2)&&car.height+.004>=g.height;
+}
 class Judge{
- constructor(scene,surface){this.scene=scene;this.surface=surface;this.reset();}
+ constructor(scene,surface,car={}){this.scene=scene;this.surface=surface;this.car={...DEFAULT_CAR,...car};this.reset();}
  reset(){this.events=[];this.rstates=new Map(this.scene.rings.map(r=>[r.id,{sum:0,last:null,count:0,near:false}]));
  this.xstates=new Map(this.scene.crosses.map(x=>[x.id,{active:false,ok:0,fail:0}]));this.zstates=new Map(this.scene.zebras.map(x=>[x.id,{last:null,count:0}]));
- this.prev=null;this.bad=0;this.total=0;this.sq=0;this.max=0;this.offRoad=0;this.collisions=0;this.lastCollision=false;this.startTime=null;this.endTime=null;this.rgroupStates=new Map([...new Set(this.scene.rings.map(r=>r.group))].map(g=>[g,{armed:false,start:0}]));this.crossOk=0;this.crossFail=0;this.gapIllegal=0;this.coneOuter=0;this.gatePass=0;this.gateMiss=0;this.inTrack=this.surface.roadAt(this.scene.start.x,this.scene.start.y);this.gapTouch=false;this.coneStates=this.scene.cones.map(c=>{let z=nearestPoint(this.scene,c),p=z.point,dx=c.x-p.x,dy=c.y-p.y,d=hypot(dx,dy);return {c,p,dx:dx/d,dy:dy/d,dist:d,active:false};});this.frame=0;}
+ this.gateStates=(this.scene.gates??[]).map(g=>({g,hit:false,pending:false}));
+  this.brickSet=new Set();this.coneSet=new Set();this.gateContacts=0;this.coneContacts=0;
+  this.phase=this.scene.laps?'entry':'practice';this.lap=0;this.stopTime=0;this.lapRings=new Set();
+  this.prev=null;this.bad=0;this.total=0;this.sq=0;this.max=0;this.offRoad=0;this.collisions=0;this.lastCollision=false;this.startTime=null;this.endTime=null;this.rgroupStates=new Map([...new Set(this.scene.rings.map(r=>r.group))].map(g=>[g,{armed:false,start:0}]));this.crossOk=0;this.crossFail=0;this.gapIllegal=0;this.coneOuter=0;this.gatePass=0;this.gateMiss=0;this.inTrack=this.surface.roadAt(this.scene.start.x,this.scene.start.y);this.gapTouch=false;this.coneStates=this.scene.cones.map(c=>{let z=nearestPoint(this.scene,c),p=z.point,dx=c.x-p.x,dy=c.y-p.y,d=hypot(dx,dy);return {c,p,dx:dx/d,dy:dy/d,dist:d,active:false};});this.frame=0;}
  emit(t,type,id,details={}){this.events.push({t,type,id,...details});}
- update(p,t,dt,contacts=[]){const scene=this.scene;this.frame++;
+ checkBody(p,t){
+  const body=bodyBox(p,this.car);
+  let hit=false;
+  for(const b of this.scene.bricks){
+   if(!overlaps(body,b)){this.brickSet.delete(b);continue;}
+   hit=true;
+   if(!this.brickSet.has(b)){this.collisions++;this.emit(t,'brick_contact',b.id);this.brickSet.add(b);}
+  }
+  for(const c of this.scene.cones){
+   const [u,v]=local(body,c.x,c.y);
+   if(hypot(Math.max(0,Math.abs(u)-body.l/2),Math.max(0,Math.abs(v)-body.w/2))>c.r){this.coneSet.delete(c);continue;}
+   hit=true;
+   if(!this.coneSet.has(c)){this.coneContacts++;this.emit(t,'cone_contact',c.id);this.coneSet.add(c);}
+  }
+  if(this.surface.env.magEnabled)for(const state of this.gateStates){
+   const {g}=state,[u,v]=local(g,p.x,p.y);
+   if(u<-.3){state.hit=false;state.pending=false;}
+   if(hitsGate(body,this.car,g)){
+    hit=true;
+    if(!state.hit){state.hit=true;this.gateContacts++;this.gateMiss++;this.emit(t,'gate_contact',g.id);}
+   }
+   if(state.u<0&&u>=0&&!state.hit){
+    if(Math.abs(v)<g.width/2)state.pending=true;
+    else if(Math.abs(v)<.6){this.gateMiss++;this.emit(t,'gate_miss',g.id);}
+   }
+   // Wait until the trailing corner has cleared both posts.
+   if(state.pending&&local(g,body.x,body.y)[0]>extent(body,g.a)+.012){
+    if(!state.hit){this.gatePass++;this.emit(t,'gate_pass',g.id);}
+    state.pending=false;
+   }
+   state.u=u;
+  }
+  return hit;
+ }
+ update(p,t,dt,contacts=[],bodyChecked=false){
+  if(!bodyChecked){
+   const start=this.prev??p,da=norm(p.a-start.a);
+   const steps=Math.max(1,Math.ceil((hypot(p.x-start.x,p.y-start.y)+Math.abs(da)*this.car.length)/.008));
+   for(let i=1;i<=steps;i++){
+    const k=i/steps;
+    this.checkBody({x:start.x+k*(p.x-start.x),y:start.y+k*(p.y-start.y),a:start.a+k*da},t-dt*(1-k));
+   }
+  }const scene=this.scene;this.frame++;
   let road=this.surface.roadAt(p.x,p.y),dist=measureNearest(scene,p),zone='road';
   // Offline rule state: infer actual entry/exit plane crossings, not whether the rear happens to be on white.
-  let closeBoundary=false;if(scene.entry&&scene.exit){for(const [which,end] of [['entry',scene.entry],['exit',scene.exit]]){let [u,v]=local(end,p.x,p.y);if(Math.abs(u)<.26&&Math.abs(v)<scene.roadWidth*.7)closeBoundary=true;if(this.prev){let [pr]=local(end,this.prev.x,this.prev.y);if(pr<0&&u>=0&&Math.abs(v)<scene.roadWidth*.6&&Math.abs(norm(p.a-end.a))<.7){this.inTrack=which==='entry';this.emit(t,which==='entry'?'gap_entry':'gap_exit',which);}}}zone=this.inTrack?'road':'gap';}
+  let closeBoundary=false;if(scene.entry&&scene.exit){for(const [which,end] of [['entry',scene.entry],['exit',scene.exit]]){let [u,v]=local(end,p.x,p.y);if(Math.abs(u)<.26&&Math.abs(v)<scene.roadWidth*.7)closeBoundary=true;if(this.prev){let [pr]=local(end,this.prev.x,this.prev.y);if(pr<0&&u>=0&&Math.abs(v)<scene.roadWidth*.6&&Math.abs(norm(p.a-end.a))<.7){this.inTrack=which==='entry';
+    if(this.phase===which)this.phase=this.inTrack?'zebra':'entry';
+    this.emit(t,which==='entry'?'gap_entry':'gap_exit',which);}}}zone=this.inTrack?'road':'gap';}
   if(zone==='road'&&!closeBoundary){this.total+=dt;this.sq+=dist*dist*dt;this.max=Math.max(this.max,dist);if(contacts.length&&contacts.filter(c=>!this.surface.roadAt(c.x,c.y)).length>=2)this.offRoad+=dt;}
   const intrusion=zone==='gap'&&!closeBoundary&&(road||contacts.some(c=>this.surface.roadAt(c.x,c.y)));if(intrusion&&!this.gapTouch){this.gapIllegal++;this.emit(t,'gap_pvc_contact','规则失败');}this.gapTouch=intrusion;
   for(const st of this.coneStates){const u=(p.x-st.p.x)*Math.cos(st.p.a)+(p.y-st.p.y)*Math.sin(st.p.a),out=(p.x-st.p.x)*st.dx+(p.y-st.p.y)*st.dy;const f=Math.abs(u)<.22&&Math.abs(out)<.85&&zone==='road';if(f&&!st.active&&out>st.dist+.025){this.coneOuter++;this.emit(t,'cone_outer',st.c.id);}if(!f)st.active=false;else st.active=true;}
-  if(this.prev&&this.surface.env.magEnabled){for(const g of scene.gates??[]){const [u,v]=local(g,p.x,p.y),[pr]=local(g,this.prev.x,this.prev.y);if(pr<0&&u>=0){if(Math.abs(v)<(g.width??.36)/2-.08&&Math.abs(norm(p.a-g.a))<.66){this.gatePass++;this.emit(t,'gate_pass',g.id);}else if(Math.abs(v)<.60){this.gateMiss++;this.emit(t,'gate_miss',g.id);}}}}
-  const hit=scene.bricks.some(b=>{const[u,v]=local(b,p.x,p.y);return Math.abs(u)<b.l/2+.05&&Math.abs(v)<b.w/2+.07;});if(hit&&!this.lastCollision){this.collisions++;this.emit(t,'brick_contact','诊断');}this.lastCollision=hit;
-  for(const r of scene.rings){let a=Math.atan2(p.y-r.cy,p.x-r.cx),rad=hypot(p.x-r.cx,p.y-r.cy),st=this.rstates.get(r.id),near=hypot(p.x-r.x,p.y-r.y)<.26,valid=Math.abs(rad-r.r)<Math.min(.18,scene.roadWidth*.43);
+  for(const r of scene.rings){let a=Math.atan2(p.y-r.cy,p.x-r.cx),rad=hypot(p.x-r.cx,p.y-r.cy),st=this.rstates.get(r.id),near=hypot(p.x-r.x,p.y-r.y)<.26,valid=Math.abs(rad-r.r)<=scene.roadWidth/2+(st.last===null?0:.01);
    if(valid){if(st.last!==null){let da=norm(a-st.last);if(Math.abs(da)<.35)st.sum+=da;else st.sum=0;}else if(!near){st.sum=0;}st.last=a;st.near=near;
-    if(near&&Math.abs(st.sum)>=TAU-.22){st.count++;this.emit(t,'ring_complete',r.id,{angleDeg:Math.round(st.sum*180/PI)});st.sum=0;}
+    if(near&&Math.abs(st.sum)>=TAU-.22){if(!scene.laps||(this.phase==='exit'&&!this.lapRings.has(r.id))){
+      st.count++;this.lapRings.add(r.id);this.emit(t,'ring_complete',r.id,{angleDeg:Math.round(st.sum*180/PI),lap:this.lap});
+     }
+     st.sum=0;}
    }else{if(st.last!==null&&Math.abs(st.sum)>1.35&&Math.abs(st.sum)<TAU-.22)this.emit(t,'ring_aborted',r.id,{angleDeg:Math.round(st.sum*180/PI)});st.last=null;st.sum=0;st.near=false;}
   }
   for(const [g,st] of this.rgroupStates){let rr=scene.rings.filter(r=>r.group===g),r=rr[0],n=rr.reduce((a,b)=>a+this.rstates.get(b.id).count,0),[u,v]=local(r,p.x,p.y),aligned=Math.abs(norm(p.a-r.a))<.48;if(!st.armed&&u<-.26&&u>-.85&&Math.abs(v)<.23&&aligned){st.armed=true;st.start=n;}if(st.armed&&u>.48&&Math.abs(v)<.25&&aligned){if(n-st.start<rr.length)this.emit(t,'ring_missed',g,{completed:n-st.start,expected:rr.length});st.armed=false;}}
@@ -150,11 +259,21 @@ class Judge{
    if(st.active&&d>.34){st.active=false;const a=norm(p.a-st.entry.a),u0=Math.atan2(st.entry.y-x.y,st.entry.x-x.x),u1=Math.atan2(p.y-x.y,p.x-x.x),across=Math.abs(norm(u1-u0))>2.26,ok=across&&Math.abs(a)<S.deg(27);if(ok){st.ok++;this.crossOk++;}else{st.fail++;this.crossFail++;}this.emit(t,ok?'cross_straight':'cross_turn',x.id,{headingChangeDeg:Math.round(a*180/PI)});}
   }
   for(const z of scene.zebras){let st=this.zstates.get(z.id),[u,v]=local(z,p.x,p.y),prior=st.last;st.last=u;
-   if(prior!==null&&prior<0&&u>=0&&Math.abs(v)<scene.roadWidth*.5&&Math.abs(norm(p.a-z.a))<.6){st.count++;this.emit(t,'zebra_pass',z.id,{count:st.count});if(st.count===1)this.startTime=t;if(st.count===3)this.endTime=t;}}
+   if(prior!==null&&prior<0&&u>=0&&Math.abs(v)<scene.roadWidth*.5&&Math.abs(norm(p.a-z.a))<.6){if(scene.laps&&this.phase!=='zebra'){this.emit(t,'zebra_ignored',z.id);continue;}
+     st.count++;this.emit(t,'zebra_pass',z.id,{count:st.count});if(st.count===1)this.startTime=t;
+     if(scene.laps){
+      this.lap=st.count;this.lapRings.clear();
+      if(st.count===scene.laps+1){this.endTime=t;this.phase='finished';}
+      else this.phase='exit';
+     }}}
+  if(this.phase==='finished'&&this.prev){
+   const still=hypot(this.prev.x-p.x,this.prev.y-p.y)<.02*dt&&Math.abs(norm(p.a-this.prev.a))<.1*dt;
+   this.stopTime=still?this.stopTime+dt:0;
+  }
   this.prev={...p};return {zone,dist,truth:label(scene,p)};
  }
  summary(t=0){const rings=Object.fromEntries([...this.rstates].map(([id,s])=>[id,s.count])),required=this.scene.laps||1,missing=Object.values(rings).reduce((n,v)=>n+Math.max(0,required-v),0),zebra=[...this.zstates.values()].reduce((n,s)=>n+s.count,0);
- return {t,rings,missing,estimatedRingPenalty:missing*30,crossOk:this.crossOk,crossFail:this.crossFail,zebra,offRoadSec:this.offRoad,brickContacts:this.collisions,gapIllegal:this.gapIllegal,coneOuter:this.coneOuter,gatePass:this.gatePass,gateMiss:this.gateMiss,rmsCm:this.total?100*Math.sqrt(this.sq/this.total):0,maxCm:this.max*100,timedSec:this.startTime!==null?((this.endTime??t)-this.startTime):null,completed:this.scene.laps>0?this.endTime!==null&&this.crossFail===0&&this.gapIllegal===0&&this.coneOuter===0:false};}
+ return {t,rings,missing,phase:this.phase,stoppedAfterFinish:this.stopTime>=.3,gateContacts:this.gateContacts,coneContacts:this.coneContacts,estimatedRingPenalty:missing*30,crossOk:this.crossOk,crossFail:this.crossFail,zebra,offRoadSec:this.offRoad,brickContacts:this.collisions,gapIllegal:this.gapIllegal,coneOuter:this.coneOuter,gatePass:this.gatePass,gateMiss:this.gateMiss,rmsCm:this.total?100*Math.sqrt(this.sq/this.total):0,maxCm:this.max*100,timedSec:this.startTime!==null?((this.endTime??t)-this.startTime):null,completed:this.scene.laps>0?this.endTime!==null&&this.crossFail===0&&this.gapIllegal===0&&this.coneOuter===0:false};}
 }
-return {DEFAULT_CAMERA,DEFAULT_ENV,DEFAULT_CAR,Surface,render,projectFlat,projection,terrainHeight,Vehicle,RouteReplay,Judge,label,measureNearest,nearestPoint,hash,random,clamp,norm};
+return {DEFAULT_CAMERA,DEFAULT_ENV,DEFAULT_CAR,bodyBox,overlaps,hitsGate,Surface,render,projectFlat,projection,terrainHeight,Vehicle,RouteReplay,Judge,label,measureNearest,nearestPoint,hash,random,clamp,norm};
 });

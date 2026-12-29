@@ -85,7 +85,20 @@ function makeComplex(cfg={}){
  s.route=route;s.start={...s.garage};s.returnPath=ret.route;s.gates=[{id:'M1',x:s.entry.x,y:s.entry.y,a:s.entry.a,width:.36,height:.36,enabled:true}];
  s.features.push({type:'gap',x:e.x,y:e.y,a:e.a,id:'D2'},{type:'entry',x:s.entry.x,y:s.entry.y,a:s.entry.a,id:'D1'});return s;
 }
-const factories={full:makeFull,complex:makeComplex,straight,curve:sCurve,left:c=>circle(-1,c),right:c=>circle(1,c),eight,cross,gap,obstacle,ramp,magnetic};
+// Return to a visible entrance from outside the nominal magnetic range.
+function distant(cfg={}){
+ const b=new Builder(4.65,2.10,0);
+ b.line(.82).ringSingle(-1,.55,'D1L').line(1.45);
+ const s=b.export('distant','远距入门 · 干扰白路与左环',7.6,4.2,{
+  entry:pose(4.65,2.10,0),exit:{...b.p},laps:0,
+  notes:'距门 4 m，蓝布中间有孤立白路。几何参考绕行，算法需自主判断。'});
+ s.gates=[{id:'M1',...s.entry,width:.36,height:.36,enabled:true}];
+ s.roads.push({kind:'lane',points:[pose(2.4,1.65,PI/2),pose(2.4,2.55,PI/2)]});
+ const a=new Builder(.65,2.10,0);a.line(.3).turn(90,.45).turn(-90,.45).line(1.6).turn(-90,.45).turn(90,.45).line(.3);
+ s.start=a.route[0];s.route=[...a.route,...s.route.slice(1)];
+ return s;
+}
+const factories={distant,full:makeFull,complex:makeComplex,straight,curve:sCurve,left:c=>circle(-1,c),right:c=>circle(1,c),eight,cross,gap,obstacle,ramp,magnetic};
 function make(id,cfg={}){if(!factories[id])throw Error('Unknown scene '+id);let s=factories[id](cfg);if(cfg.roadWidth!=null)s.roadWidth=cfg.roadWidth;if(cfg.bricks===false)s.bricks=[];if(cfg.cones===false)s.cones=[];if(cfg.ramps===false)s.ramps=[];return s;}
 function names(){return Object.keys(factories).map(key=>({key,title:make(key).title}));}
 return {make,names,Builder,pose,norm,deg,TAU};

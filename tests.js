@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks');
 const S=require('./scenes'),C=require('./core'),V=require('./vision'),M=require('./magnet');
-const checks=[],r={version:'QJ27-v1.0',time:new Date().toISOString(),node:process.version,checks,recognition:[],closedLoop:[],dynamics:{},electromagnetic:{}};
+const checks=[],r={version:'QJ27-v1.1',time:new Date().toISOString(),node:process.version,checks,recognition:[],closedLoop:[],dynamics:{},electromagnetic:{}};
 function check(name,fn){try{const data=fn();checks.push({name,pass:true,...(data===undefined?{}:{data})});console.log('PASS',name);}catch(e){checks.push({name,pass:false,error:e.message});console.log('FAIL',name,e.message);}}
 function near(a,b,t){assert.ok(Math.abs(a-b)<=t,a+' vs '+b+' ±'+t);}
 const full=S.make('full'),surf=new C.Surface(full);
@@ -31,14 +31,16 @@ for(const profile of [
  {name:'shadow-noise-blur-distortion',cam:{...C.DEFAULT_CAMERA,distortion:.04},env:{...C.DEFAULT_ENV,brightness:.78,shadow:.8,noise:15,blur:1,glare:.12}}
 ]){const q=recog(profile);r.recognition.push(q);console.log('RECOG',q.profile,q.correct+'/'+q.n,'false detections',q.ringFalsePositives,'/',q.negativeTotal);}
 function closed(key,options={},sceneCfg={},envCfg={},maxSec=65){let s=S.make(key,sceneCfg),e={...C.DEFAULT_ENV,...envCfg},sf=new C.Surface(s,e),car=new C.Vehicle(s.start,{},sf),ctl=new V.Controller({speed:.55,ringSpeed:.35,...options}),j=new C.Judge(s,sf),dt=1/30,stop='timeout',minEnd=Infinity,stageChanges=[],last='',rawMs=0,algoMs=0,n=0;
- for(let i=0;i<maxSec/dt;i++){let a=performance.now(),f=C.render(sf,car.p,C.DEFAULT_CAMERA,e,i),b=performance.now(),sensor=car.sensor(dt);rawMs+=b-a;if(e.magEnabled)sensor.mag=M.receiver(s,car.p,{enabled:true},i,e.seed);a=performance.now();let q=ctl.step(f,sensor,C.DEFAULT_CAMERA);algoMs+=performance.now()-a;n++;car.command(q,dt);j.update(car.p,car.t,dt,car.contact());if(q.stage!==last){stageChanges.push({t:car.t,stage:q.stage,pred:q.prediction});last=q.stage;}let end=s.route.at(-1),d=Math.hypot(car.p.x-end.x,car.p.y-end.y);minEnd=Math.min(minEnd,d);if(s.laps?j.summary(car.t).completed:(d<.15&&Math.abs(C.norm(car.p.a-end.a))<.66)){stop='end';break;}if(car.p.x<-.04||car.p.y<-.04||car.p.x>s.w+.04||car.p.y>s.h+.04){stop='bounds';break;}if(i>210&&Math.abs(car.vl)+Math.abs(car.vr)<.018){stop='stopped';break;}}
- let sum=j.summary(car.t),success=stop==='end'&&sum.missing===0&&sum.crossFail===0&&sum.gapIllegal===0&&sum.coneOuter===0&&(!e.magEnabled||sum.gatePass>=1)&&sum.brickContacts===0;return {scene:key,options,sceneCfg,conditions:envCfg,success,stop,frames:n,t:car.t,lastPose:car.p,minEndM:minEnd,renderMeanMs:rawMs/n,algorithmMeanMs:algoMs/n,stageChanges,...sum};}
+ const R=require('./rig'),rig=new R.Rig(car,sf,C.DEFAULT_CAMERA,R.profiles.clean,{enabled:e.magEnabled});
+ for(let i=0;i<maxSec/dt;i++){let a=performance.now(),f=rig.render(i+1),b=performance.now(),sensor=rig.observe(i+1);rawMs+=b-a;a=performance.now();let q=ctl.step(f,sensor,C.DEFAULT_CAMERA);algoMs+=performance.now()-a;n++;rig.advance(q,dt,i+1,j);if(rig.contact){stop='contact';break;}if(q.stage!==last){stageChanges.push({t:car.t,stage:q.stage,pred:q.prediction});last=q.stage;}let end=s.route.at(-1),d=Math.hypot(car.p.x-end.x,car.p.y-end.y);minEnd=Math.min(minEnd,d);if(s.laps?j.summary(car.t).completed&&j.summary(car.t).stoppedAfterFinish:(d<.15&&Math.abs(C.norm(car.p.a-end.a))<.66)){stop='end';break;}if(car.p.x<-.04||car.p.y<-.04||car.p.x>s.w+.04||car.p.y>s.h+.04){stop='bounds';break;}if(i>210&&Math.abs(car.vl)+Math.abs(car.vr)<.018){stop='stopped';break;}}
+ const sum=j.summary(car.t),assessment=R.assessment(sum,stop,rig);return {scene:key,options,sceneCfg,conditions:envCfg,profile:"clean",...assessment,stop,frames:n,t:car.t,lastPose:car.p,minEndM:minEnd,renderMeanMs:rawMs/n,algorithmMeanMs:algoMs/n,stageChanges,...sum};}
 for(const [key,o,sc,e,max] of [
  ['straight',{}, {},{},20],['curve',{}, {},{},25],['left',{}, {},{},36],['right',{}, {},{},36],['eight',{}, {},{},50],['eight',{order:-1},{order:-1},{},50],['cross',{}, {},{},20],['gap',{allowStraightGap:true},{},{},30],['ramp',{}, {},{},25],['obstacle',{}, {},{},25],['magnetic',{magAssist:true},{magStartOffset:-.25},{magEnabled:true},25],['magnetic',{magAssist:true},{magStartOffset:.25},{magEnabled:true},25],['full',{}, {},{},100]
 ]){let out=closed(key,o,sc,e,max);r.closedLoop.push(out);console.log('CLOSED',key,JSON.stringify(sc),out.success?'PASS':'LIMIT',out.stop,'rings',JSON.stringify(out.rings),'cross',out.crossOk,'gate',out.gatePass,'rms cm',out.rmsCm.toFixed(2));}
 for(const key of ['left','right','cross'])check('nominal closed-loop '+key,()=>{let q=r.closedLoop.find(z=>z.scene===key);assert.ok(q.success,JSON.stringify(q));});
 check('nominal both-order figure8 closed-loop',()=>{assert.ok(r.closedLoop.filter(z=>z.scene==='eight').every(z=>z.success));});
 check('magnetic left/right offset closed-loop gate crossing',()=>{assert.ok(r.closedLoop.filter(z=>z.scene==='magnetic').every(z=>z.success));});
+require('./rig_tests')(check);
 r.passed=checks.filter(x=>x.pass).length;r.failed=checks.filter(x=>!x.pass).length;
 fs.mkdirSync(path.join(__dirname,'reports'),{recursive:true});fs.writeFileSync(path.join(__dirname,'reports','test_report.json'),JSON.stringify(r,null,2));
 console.log('CHECKS',r.passed,'PASS',r.failed,'FAIL; policy limits not hidden; reports/test_report.json');

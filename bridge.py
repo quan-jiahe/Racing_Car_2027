@@ -6,9 +6,10 @@ Policy receives only captured pixels, relative sensors, camera calibration, sett
 import argparse, base64, json, math, pathlib, threading, webbrowser, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
+from policy_runtime import PolicyRuntime
 ROOT=pathlib.Path(__file__).resolve().parent
 from algorithm.runtime import load_policy
-STATIC={'/':'index.html','/index.html':'index.html','/style.css':'style.css','/scenes.js':'scenes.js','/core.js':'core.js','/vision.js':'vision.js','/magnet.js':'magnet.js','/user_policy.js':'user_policy.js','/app.js':'app.js'}
+STATIC={'/rig.js':'rig.js','/':'index.html','/index.html':'index.html','/style.css':'style.css','/scenes.js':'scenes.js','/core.js':'core.js','/vision.js':'vision.js','/magnet.js':'magnet.js','/user_policy.js':'user_policy.js','/app.js':'app.js'}
 TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}
 MAX_JSON=3_000_000
 def decode_frame(f):
@@ -52,7 +53,26 @@ def step(policy,payload):
  c={k:payload['camera'][k] for k in ('w','h','height','forward','pitch','hfov','fps','distortion','gray') if k in payload['camera']}
  options={k:payload.get('options',{}).get(k) for k in ('laneWidth','lookahead','speed','ringSpeed','order','allowStraightGap','maxGap','magAssist','magAxisDeg','magPhaseBias','pidKp','pidKi','pidKd') if k in payload.get('options',{})}
  return safe_result(policy.step(f,s,c,options))
-def make_handler(policy,port,factory=None):
+def check_policy(policy,cal):
+ # Test a synthetic frame without calling an actuator or sharing a live session.
+ c={'w':188,'h':120,'height':.23,'forward':.085,'pitch':35,'hfov':100,'fps':30,'distortion':0,'gray':False,**cal.get('camera',{})}
+ w,h=c['w'],c['h']
+ if not (type(w) is int and type(h) is int and 1<=w<=1280 and 1<=h<=960 and c['fps']>0 and 0<c['hfov']<180 and c['height']>0):
+  raise ValueError('相机标定的分辨率、帧率、视角或高度无效')
+ dt=1/c['fps']
+ s=sanitize_sensors({'dt':dt,'track':cal.get('vehicle',{}).get('track',.155),'mag':{}})
+ frame=dict(w=w,h=h,format='GRAY8' if c['gray'] else 'RGB888',pixels=bytes(w*h*(1 if c['gray'] else 3)))
+ if hasattr(policy,'reset'):policy.reset()
+ opts={'laneWidth':.45,'speed':.55,'ringSpeed':.35,'lookahead':.43,'order':1,'allowStraightGap':False,
+       'maxGap':.85,'magAssist':False,'magAxisDeg':0,'magPhaseBias':0,'pidKp':0,'pidKi':0,'pidKd':0,
+       **cal.get('options',{})}
+ if not all(isinstance(opts[k],(float,int)) and math.isfinite(opts[k]) for k in ('laneWidth','speed','ringSpeed','lookahead','order','maxGap','magAxisDeg','magPhaseBias','pidKp','pidKi','pidKd')):
+  raise ValueError('控制参数需要有限数值')
+ out=policy.step(frame,s,c,opts)
+ if not isinstance(out,dict) or 'left' not in out or 'right' not in out:raise ValueError('Policy.step 需要返回 left 和 right')
+ json.dumps(safe_result(out),allow_nan=False)
+
+def make_handler(policy,port,factory=None,runtime=None):
  lock=threading.Lock();sessions={'default':policy}
  class Handler(BaseHTTPRequestHandler):
   protocol_version='HTTP/1.1'
@@ -62,7 +82,9 @@ def make_handler(policy,port,factory=None):
   def as_json(self,status,obj):self.send_data(status,json.dumps(obj,ensure_ascii=False,allow_nan=False).encode('utf-8'))
   def do_GET(self):
    url=urlsplit(self.path).path
-   if url=='/api/health':return self.as_json(200,{'status':'ok','input':'pixels + relative sensors only','policy':type(policy).__module__+'.'+type(policy).__name__,'calibration':getattr(policy,'config',None)})
+   if url=='/api/health':
+    if runtime:return self.as_json(200,runtime.info)
+    return self.as_json(200,{'status':'ok','input':'pixels + relative sensors only','policy':type(policy).__module__+'.'+type(policy).__name__,'calibration':getattr(policy,'config',None)})
    if url not in STATIC:return self.as_json(404,{'error':'not found'})
    path=ROOT/STATIC[url];self.send_data(200,path.read_bytes(),TYPES[path.suffix])
   def do_POST(self):
@@ -75,10 +97,22 @@ def make_handler(policy,port,factory=None):
     with lock:
      sid=str(payload.get('sessionId','default'))[:64]
      if not sid or not all(c.isalnum() or c in '-_' for c in sid):raise ValueError('invalid sessionId')
-     if sid not in sessions:
-      if factory is None:raise ValueError('session unavailable')
-      if len(sessions)>=32:sessions.pop(next(k for k in sessions if k!='default'))
-      sessions[sid]=factory()
+     if url=='/api/reload':
+      if self.headers.get('Host') not in (f'127.0.0.1:{port}',f'localhost:{port}') or self.headers.get_content_type()!='application/json':
+       return self.as_json(403,{'error':'localhost JSON only'})
+      if not runtime or set(payload)-{'sessionId'}:raise ValueError('只能更新启动时指定的本地算法')
+      active=runtime.reload(check_policy)
+      # Leave concurrent batch trajectories bound to their original controllers.
+      if sid not in sessions and len(sessions)>=32:sessions.pop(next(k for k in sessions if k!='default'))
+      sessions[sid]=active
+      if sid!='default':sessions['default']=None
+      return self.as_json(200,runtime.info)
+     if runtime and not runtime.factory:raise ValueError(runtime.info['error'])
+     if sessions.get(sid) is None:
+      create=runtime.factory if runtime else factory
+      if create is None:raise ValueError('session unavailable')
+      if sid not in sessions and len(sessions)>=32:sessions.pop(next(k for k in sessions if k!='default'))
+      sessions[sid]=create()
      active=sessions[sid]
      if url=='/api/reset':
       if hasattr(active,'reset'):active.reset()
@@ -91,8 +125,13 @@ def make_handler(policy,port,factory=None):
  return Handler
 def main():
  p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8778);p.add_argument('--policy',default=str(ROOT/'user_python_policy.py'));p.add_argument('--config',default=None);p.add_argument('--open',action='store_true');args=p.parse_args()
- cfg=json.loads(pathlib.Path(args.config).read_text(encoding='utf-8')) if args.config else None
- policy=load_policy(args.policy,cfg);server=ThreadingHTTPServer(('127.0.0.1',args.port),make_handler(policy,args.port,lambda:load_policy(args.policy,cfg)))
+ runtime=PolicyRuntime(args.policy,args.config)
+ try:policy=runtime.reload()
+ except ValueError as e:
+  policy=None
+  runtime.info=dict(status='error',version=0,entry=runtime.entry.name,directory=str(runtime.entry.parent),error=str(e))
+  print('Policy load failed:',e,flush=True)
+ server=ThreadingHTTPServer(('127.0.0.1',args.port),make_handler(policy,args.port,runtime=runtime))
  url=f'http://127.0.0.1:{args.port}/?mode=python';print('QJ27 local Python bridge: '+url,flush=True)
  if args.open:webbrowser.open(url)
  try:server.serve_forever()
