@@ -1,32 +1,32 @@
-# Racing_Car_2027 · QJ27 曲径通幽仿真实验室（raw）
+# QJ27 曲径通幽 · 视觉算法仿真实验室
 
-**新版使用指南**　[实车环境、参数含义和复测命令](SIMULATION.md) · [本次仿真验收](SIMULATION_ACCEPTANCE.md)
+**[C99 工程与板端接入](board/README.md)** · **[C 版验收](C99_ACCEPTANCE.md)** · **新版使用指南**　[实车环境、参数含义和复测命令](SIMULATION.md) · [本次仿真验收](SIMULATION_ACCEPTANCE.md)
 
-这是一个可重复、可量化的 **算法测试台**，而不是按照预设路线跑的动画。默认启动本机 Python/OpenCV 共享算法工程。仿真把相机实际投影的像素、相对编码器/陀螺仪及可选电磁线圈ADC/DFT传感器输出给独立算法；算法返回左右轮目标速度，再由动力学计算车辆下一帧。算法可以完全替换；世界坐标、赛道拓扑、元素真值、摩擦/车辆滑移及裁判只在仿真/评估端存在。
+这是一个可重复、可量化的 **算法测试台**，而不是按照预设路线跑的动画。默认由本地 Python 桥接加载 C99 算法。仿真把相机实际投影的像素、相对编码器/陀螺仪及可选电磁线圈ADC/DFT传感器输出给独立算法；算法返回左右轮目标速度，再由动力学计算车辆下一帧。算法可以完全替换；世界坐标、赛道拓扑、元素真值、摩擦/车辆滑移及裁判只在仿真/评估端存在。
 
 > 这是非官方规则训练场。最终公布的场地、盲盒和计分细节可能更改。实车相机、电机、编码器、IMU、摩擦、吸附、接收线圈的参数均未测，不能把仿真成功等同实车完赛。
 
 ## 1. 从这里开始（Windows）
 
 ### 本机
-- 先安装 Python 3.10–3.12，双击 **00_安装算法依赖.cmd** 创建私有环境，随后双击 **01_双击启动.cmd**。程序启动本机回环服务 http://127.0.0.1:8778 ，打开网页仪表台。关闭控制台停止服务。
-- 选择场景：完整基础赛道 / 复杂组合 / 单元素，保持 **Python/OpenCV 插件闭环**，点“开始”。
+- 双击 **01_双击启动.cmd**。请事先安装 Python 3.10+ 和桌面 C 编译器。程序启动本机回环服务 http://127.0.0.1:8778 ，打开网页仪表台。关闭控制台即可停止服务。
+- 选择场景：完整基础赛道 / 复杂组合 / 单元素，保持 **C99 算法闭环（本地桥接）**，点“开始”。
 - 想先看某一环，选择单环或八字。可调车速、相机及轮胎、负压，按“应用并复位”。打开“失败暂停”便于逐步查看。不能因为画面里路线漂亮就认为算法通过。
-- **02_仿真自检.cmd**：请安装 Node；运行纯仿真几何和样例控制的回归测试。输出 reports/test_report.json。
-- **04_算法闭环批测.cmd**：先开 Python 桥接，暂停网页内的运行，再双击批测，作独立进程测试。也可在命令行执行 node adapter_batch.js --scenes=left,right,eight,eight:left,cross,magnetic,magnetic:right,full --port=8778 。每个测试使用同一真实接口，结果保存 reports/adapter-时间/*.json；即便某算法失败也仍有报告并保留第一问题前后原始帧的 PPM 预览。
-- **03_Python桥接.cmd** 支持把自己的 .py 文件拖到它上面，也可执行 `launch_python.cmd --policy "my_policy.py"`。网页的“一键更新算法”沿用启动时选择的入口。单独点“复位”只清空状态。
+- **02_仿真自检.cmd**：需要 Node.js；运行纯仿真几何和样例控制的回归测试。输出 reports/test_report.json。
+- **04_算法闭环批测.cmd**：先开 Python 桥接，暂停网页内的运行，再双击批测，作独立进程测试。也可在命令行执行 node simulator/adapter_batch.js --scenes=left,right,eight,eight:left,cross,magnetic,magnetic:right,full --port=8778 。每个测试使用同一真实接口，结果保存 reports/adapter-时间/*.json；即便某算法失败也仍有报告并保留第一问题前后原始帧的 PPM 预览。
+- **03_Python桥接.cmd** 支持把自己的 .py 文件拖到它上面，也可执行 `launch_python.cmd --policy "D:\your\my_policy.py"`。网页的“一键更新算法”沿用启动时选择的入口。单独点“复位”只清空状态。
 - 只想快速浏览：双击 index.html（纯离线 JavaScript 兼容实现）。它同样真实闭环，但不是主要可部署算法。没有 Python 依赖时启动器会退回该模式。
 - “全程基准回放（非算法）”仅供检查地图与离线判定、生成可重复图像序列。它不使用动力学、不证明算法完赛、不用于宣称实车结果。
 
 ### 下载 ZIP 到其他电脑
-本分支包含完整可复现仿真源码、规则文档、示例与验收结果，不包含依赖、浏览器缓存或第三方参考附件。安装 Python 3.10–3.12 与 Node（Node只用于批测）；双击 00_安装算法依赖.cmd 创建项目私有 .venv，或 python -m venv .venv，再用 .venv\Scripts\python.exe -m pip install -r requirements.txt。然后双击 01。也可以直接使用自己的解释器，只需 numpy、opencv-python-headless。没有网络时 index.html 仍可离线真实视觉闭环。
+默认 C99 闭环使用 Python 3.10 以上版本的标准库和电脑端 C 编译器。本机使用 x64 Clang 与 lld-link，也可以使用 MinGW-w64 gcc。Node.js 用于批测。USB 相机预览和独立插件示例需要 OpenCV，可通过 00_安装算法依赖.cmd 安装。
 
 ### 在 VS Code 保存后更新算法
 
-1. 用 VS Code 打开整个项目文件夹，双击 **01_双击启动.cmd**，保持 Python/OpenCV 模式。已有旧版桥接窗口时，首次升级先关闭旧窗口并重新启动。
-2. 编辑 `algorithm/vision.py`、`controller.py`、`pid.py`、`policy.py` 或 `calibration.json`。新模块从入口或算法包中导入即可。保存所有改动后，点击网页顶部 **一键更新算法**。点版本号可查看入口目录和本次载入的文件。
+1. 用 VS Code 打开整个项目文件夹，双击 **01_双击启动.cmd**，保持 C99 算法闭环模式。已有旧版桥接窗口时，首次升级先关闭旧窗口并重新启动。
+2. 编辑 `algorithm/` 顶层的 .c、.h 和 `simulator/calibration.json`。网页使用 JSON 和面板参数，板端参数可在“算法与数据”中导出为 `qj_setup.h`。保存所有改动后，点击网页顶部 **一键更新算法**。点版本号可查看入口目录和本次载入的文件。
 3. 默认勾选“同步本地标定和调参”，对应的相机、车体、控制参数会写入网页控件。取消勾选可保留本轮网页参数，网页传入的同名字段优先。场景、噪声、摩擦和电磁发射环境仍由仿真设置决定。电磁轴安装偏角和算法轴角补偿各自独立。
-4. 更新会暂停仿真。Python 桥接重新导入本地依赖，试算一帧后换用全新控制器。成功会复位到起点并清空本轮轨迹、采集、诊断，重要记录请先导出。点击单步或开始验证。语法、加载或试算报错时保留上一版和当前记录，保存修正后再次更新。
+4. 更新会暂停仿真。Python 桥接重新编译并加载 C 库，试算一帧后换用全新控制器。成功会复位到起点并清空本轮轨迹、采集、诊断，重要记录请先导出。点击单步或开始验证。语法、加载或试算报错时保留上一版和当前记录，保存修正后再次更新。
 
 该功能只运行你信任的本地策略及其导入的模块。不会上传源码、遍历执行无关脚本或启动实车适配器。已有批测会话保留原控制器，新会话使用新版本。更新期间请避免混跑不同版本的批次。Python 环境、桥接与仿真引擎本身的改动仍需重启或刷新。纯 JavaScript 视觉闭环下按钮重载 `vision.js`、`user_policy.js`。基准回放和手动模式不调用驱动算法。
 
@@ -51,24 +51,23 @@
 
 ## 4. 改算法
 
-**主要可部署核心**：algorithm/
-- vision.py：OpenCV 读取RGB/灰度、基于标定针孔逆透视、蓝白/红砖分割、左右边界扫描、中线、局部几何模板（单环 / 同切点八字 / 十字 / 曲线 / 断口）。
-- controller.py：循迹、元素确认、接近切点、环内相对陀螺积分、双环顺序、退出冷却、十字直行、断口的可选相对里程和150kHz幅相融合，差速输出。当前示例有局限（尤其完整连续赛道、红砖）。
-- pid.py：可复用的PID与限幅/积分限幅，默认增益0（目前前视几何控制为主），可在 calibration.json 中调。
-- policy.py：唯一标准共享入口，**仿真桥和实车 dry-run 模板调用同一类**。calibration.json 示例与真实参数必须分开。
-- user_python_policy.py：默认入口，重新导入 algorithm.policy.Policy；可替换或拖入自己的独立 Policy 文件。examples/row_demo.py 是另一个最小接口例，只有行质心追踪，无环状态机。
+**[algorithm/](algorithm/) 只放板端使用的 C 源码和头文件。** [board/](board/README.md) 保存编译配置、板端接入示例与 C 单元测试。[simulator/](simulator/) 保存网页、仿真引擎、桥接与调试工具。
+
+- qj.c 负责初始化和每帧入口。qj_image.c 做图像分割，qj_trace.c 做八邻域跟踪，qj_elements.c 识别元素，qj_control.c 计算左右轮目标速度。
+- simulator/entry.py 默认加载 simulator.native.Policy。simulator/build_native.py 重新扫描 algorithm/ 并在临时目录构建动态库，simulator/native.py 传输像素、传感器数据与调试结果。
+- simulator/calibration.json 保存网页参数。导出的 qj_setup.h 放入 algorithm/ 供板端使用。
 - bridge.py：仅 localhost HTTP；转送传感器与控制，不提供任何全局位置、赛道或真值。
-- core.js / scenes.js / magnet.js：赛道、真实原始帧、差速动力学、有限电磁线圈场和离线裁判；不属于车上算法。
-- vision.js 与 user_policy.js：不依赖Python的真实兼容模式，也同样只消费观测。
-- real_adapter.py：实车适配器契约/可选 USB 相机 dry-run；默认没有任何电机/串口/GPIO输出。没有真实轮速/IMU时不可宣称环通过。
+- simulator/ 下的 core.js、scenes.js、magnet.js：赛道、真实原始帧、差速动力学、有限电磁线圈场和离线裁判；不属于车上算法。
+- simulator/ 下的 vision.js 与 user_policy.js：不依赖Python的真实兼容模式，也同样只消费观测。
+- simulator/real_adapter.py：实车适配器契约/可选 USB 相机 dry-run；默认没有任何电机/串口/GPIO输出。没有真实轮速/IMU时不可宣称环通过。
 
 接口：
 Policy.step(frame, sensors, camera, options) → dict(left, right, prediction, confidence, stage, reason, optional rows/ipm/target/offset/heading)
 frame = {w,h,format: RGB888 或 GRAY8,pixels: bytes}，RGB顺序；用 NumPy frombuffer reshape，再 cv2.cvtColor。相对传感器 = t,dt,leftM/rightM(m),leftMps/rightMps(m/s),gyroRadS(rad/s),track(m),mag可选（通道 amp/phaseDeg/re/im/ADC/有效/饱和）。右转方向为正；左右轮速度单位 m/s。无场/无新图应显式处理。算法可使用内参、标定安装尺寸、用户设定的赛道宽度；不能读赛图、车辆真值、物理真实摩擦。
-保存修改后点击“一键更新算法”，用相同场景、种子和初始位姿复测。使用 adapter_batch.js 跑批量，eval_dataset.py 跑记录图像。批测读取桥接返回的标定。网页尚未写入配置文件的调参值不会自动传给批测。
+保存修改后点击“一键更新算法”，用相同场景、种子和初始位姿复测。使用 node simulator/adapter_batch.js 跑批量，使用 python -m simulator.eval_dataset 读取记录图像。批测读取桥接返回的标定。网页尚未写入配置文件的调参值不会自动传给批测。
 
 ## 5. 实车迁移边界
 
-当前竞赛规则指定 Infineon TRAVEO MCU，前轮被动万向，两后轮差速。Python/OpenCV 是共享桌面算法参考，能在具备 Python/OpenCV 的板机上复用逻辑，但 **不能直接烧录 TRAVEO**。本项目未识别你本次实际相机/电机/电路通信协议，不能直接给真实电机指令。需要先确认硬件，再实现 SensorAdapter/ActuatorAdapter，或把共享模块移植为C/C++。保留同一原始帧测试集及状态机、单位/方向、参数定义；实车结果必须另测。
+[组别细则](https://blog.csdn.net/zhuoqingjoking97298/article/details/171079634)限定 Infineon TRAVEO。仿真按三轮差速车建模。板端可复用同一套 C 源码，需要对接采图、传感器和轮速闭环。彩钻风 USB UVC 与 CYT4BB7 的接口限制见 [移植说明](board/README.md)。
 
-参见 RULES.md（逐条规则/模型边界）、PORTING.md 和 validation/ACCEPTANCE.md（旧版验收存档）。更多批测在 reports/adapter-.../summary.json。固定合成分类样本另可运行 node recognition_batch.js，输出实际 Python 混淆与出错原图。
+参见 RULES.md（逐条规则/模型边界）、PORTING.md 和 C99_ACCEPTANCE.md（C 版验收）。更多批测在 reports/adapter-.../summary.json。固定合成分类样本另可运行 node simulator/recognition_batch.js，输出本地算法混淆与出错原图。

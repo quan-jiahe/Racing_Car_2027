@@ -1,0 +1,24 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "配置曲径通幽 Cortex-M7",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "-S", "board", "-B", "reports/board-m7", "-G", "Ninja",
+                "-DCMAKE_TOOLCHAIN_FILE=arm-m7.cmake", "-DCMAKE_BUILD_TYPE=Release"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "编译曲径通幽 C99 算法和板端示例",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "reports/board-m7"],
+            "dependsOn": "配置曲径通幽 Cortex-M7",
+            "group": {"kind": "build", "isDefault": true},
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}

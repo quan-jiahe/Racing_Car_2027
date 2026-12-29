@@ -39,14 +39,14 @@
 无需桥接即可运行前两项，后续测试先启动 Python 桥接。
 
 ```powershell
-node rig_tests.js
-node tests.js
-node recognition_batch.js 8778
-node adapter_batch.js --scenes=straight,right,eight,magnetic,obstacle,distant,full --profile=bench
-node adapter_batch.js --scenes=obstacle,straight --gray
-node adapter_batch.js --scenes=right --profile=stress
-node adapter_batch.js --scenes=full,complex --mag=on --seed=27
-node adapter_batch.js --scenes=right --rig=your-rig.json --bias=1 --dropout=0.05
+node simulator/rig_tests.js
+node simulator/tests.js
+node simulator/recognition_batch.js 8778
+node simulator/adapter_batch.js --scenes=straight,right,eight,magnetic,obstacle,distant,full --profile=bench
+node simulator/adapter_batch.js --scenes=obstacle,straight --gray
+node simulator/adapter_batch.js --scenes=right --profile=stress
+node simulator/adapter_batch.js --scenes=full,complex --mag=on --seed=27
+node simulator/adapter_batch.js --scenes=right --rig=your-rig.json --bias=1 --dropout=0.05
 ```
 
 批测使用桥接返回的标定和算法参数。--gray 指定单通道。--bias 单位为 °/s，--dropout 为 0 到 1 的丢帧比例。--rig 读取网页保存的工况。磁门默认只在 magnetic 和 distant 开启。识别报告中的原 71 张样本按左右环、八字、十字和其他分类，另有独立的红砖、斑马线、断口、坡道共 36 张接近样本。应分别查看混淆矩阵。

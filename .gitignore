@@ -17,3 +17,5 @@ reports/
 *.log
 Thumbs.db
 .DS_Store
+algorithm/.vscode/
+board/build*/

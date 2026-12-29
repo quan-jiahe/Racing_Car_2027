@@ -2,7 +2,7 @@
   "health": {
     "status": "ok",
     "input": "pixels + relative sensors only",
-    "policy": "algorithm.policy.Policy",
+    "policy": "algorithm.native.Policy",
     "calibration": {
       "version": "QJ27-1",
       "note": "示例相机和算法参数；真实安装需标定",
@@ -39,19 +39,52 @@
         "gyroBias": null,
         "gainsCalibrated": false
       }
-    }
+    },
+    "version": 1,
+    "entry": "user_python_policy.py",
+    "files": [
+      "algorithm\\__init__.py",
+      "algorithm\\build_native.py",
+      "algorithm\\c\\qj.c",
+      "algorithm\\c\\qj.h",
+      "algorithm\\c\\qj_control.c",
+      "algorithm\\c\\qj_elements.c",
+      "algorithm\\c\\qj_image.c",
+      "algorithm\\c\\qj_internal.h",
+      "algorithm\\c\\qj_trace.c",
+      "algorithm\\calibration.json",
+      "algorithm\\native.py",
+      "user_python_policy.py"
+    ]
   },
   "notice": "synthetic labelled independent frame fixtures, NOT real-world accuracy; reset before every image",
   "profiles": [
     {
       "profile": "nominal-188x120-RGB",
+      "inputFormat": "RGB888",
+      "rawScenePredictions": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 7,
+        "cross→normal": 2,
+        "straight→normal": 7,
+        "curve→curve": 6,
+        "curve→normal": 1,
+        "gap→gap": 6,
+        "gap→entry": 1,
+        "obstacle→obstacle": 7,
+        "ramp→normal": 6,
+        "ramp→gap": 1
+      },
+      "scope": "ring_left / ring_right / figure8 / cross / other",
       "n": 71,
       "correct": 69,
       "accuracy": 0.971830985915493,
       "ringOrCrossFalsePositives": 0,
       "negativeTotal": 35,
-      "httpMeanMs": 8.359549295774645,
-      "httpP95Ms": 9.463299999999975,
+      "httpMeanMs": 4.416053521126759,
+      "httpP95Ms": 5.452500000000015,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
@@ -108,7 +141,7 @@
             "y": 1.515,
             "a": 0.05235987755982988
           },
-          "confidence": 0.32515151515151514
+          "confidence": 0.3251515030860901
         },
         {
           "scene": "cross",
@@ -120,19 +153,49 @@
             "y": 1.525,
             "a": -0.03490658503988659
           },
-          "confidence": 0.3348062015503876
+          "confidence": 0.3348062038421631
         }
-      ]
+      ],
+      "elements": {
+        "n": 36,
+        "correct": 27,
+        "confusion": {
+          "obstacle→obstacle": 9,
+          "zebra→zebra": 9,
+          "gap→gap": 9,
+          "ramp→normal": 9
+        },
+        "notice": "Geometric approach samples, 0.30–0.58 m from each feature; includes unsupported classes."
+      }
     },
     {
       "profile": "94x60-gray-black-edge",
+      "inputFormat": "GRAY8",
+      "rawScenePredictions": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 8,
+        "figure8→normal": 1,
+        "cross→cross": 9,
+        "straight→normal": 7,
+        "curve→curve": 6,
+        "curve→zebra": 1,
+        "gap→gap": 6,
+        "gap→entry": 1,
+        "obstacle→normal": 2,
+        "obstacle→zebra": 5,
+        "ramp→normal": 5,
+        "ramp→zebra": 1,
+        "ramp→gap": 1
+      },
+      "scope": "ring_left / ring_right / figure8 / cross / other",
       "n": 71,
       "correct": 70,
       "accuracy": 0.9859154929577465,
       "ringOrCrossFalsePositives": 0,
       "negativeTotal": 35,
-      "httpMeanMs": 7.239570422535216,
-      "httpP95Ms": 8.602100000000064,
+      "httpMeanMs": 3.4648774647887453,
+      "httpP95Ms": 4.256900000000314,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
@@ -189,25 +252,53 @@
             "y": 1.818,
             "a": 0
           },
-          "confidence": 0.3324932735426009
+          "confidence": 0.3302510976791382
         }
-      ]
+      ],
+      "elements": {
+        "n": 36,
+        "correct": 18,
+        "confusion": {
+          "obstacle→normal": 6,
+          "obstacle→zebra": 3,
+          "zebra→zebra": 9,
+          "gap→gap": 9,
+          "ramp→normal": 9
+        },
+        "notice": "Geometric approach samples, 0.30–0.58 m from each feature; includes unsupported classes."
+      }
     },
     {
       "profile": "shadow-noise-blur-distortion",
+      "inputFormat": "RGB888",
+      "rawScenePredictions": {
+        "ring_left→ring_left": 9,
+        "ring_right→ring_right": 9,
+        "figure8→figure8": 9,
+        "cross→cross": 9,
+        "straight→normal": 7,
+        "curve→curve": 7,
+        "gap→gap": 6,
+        "gap→entry": 1,
+        "obstacle→obstacle": 7,
+        "ramp→normal": 6,
+        "ramp→figure8": 1
+      },
+      "scope": "ring_left / ring_right / figure8 / cross / other",
       "n": 71,
-      "correct": 71,
-      "accuracy": 1,
-      "ringOrCrossFalsePositives": 0,
+      "correct": 70,
+      "accuracy": 0.9859154929577465,
+      "ringOrCrossFalsePositives": 1,
       "negativeTotal": 35,
-      "httpMeanMs": 8.496398591549294,
-      "httpP95Ms": 13.918100000000322,
+      "httpMeanMs": 4.29131267605637,
+      "httpP95Ms": 4.990800000000036,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
         "figure8→figure8": 9,
         "cross→cross": 9,
-        "other→other": 35
+        "other→other": 34,
+        "other→figure8": 1
       },
       "perClass": {
         "ring_left": {
@@ -227,9 +318,9 @@
         "figure8": {
           "tp": 9,
           "total": 9,
-          "pred": 9,
+          "pred": 10,
           "recall": 1,
-          "precision": 1
+          "precision": 0.9
         },
         "cross": {
           "tp": 9,
@@ -239,14 +330,38 @@
           "precision": 1
         },
         "other": {
-          "tp": 35,
+          "tp": 34,
           "total": 35,
-          "pred": 35,
-          "recall": 1,
+          "pred": 34,
+          "recall": 0.9714285714285714,
           "precision": 1
         }
       },
-      "errors": []
+      "errors": [
+        {
+          "scene": "ramp",
+          "file": "shadow-noise-blur-distortion-71.ppm",
+          "truth": "other",
+          "pred": "figure8",
+          "pose": {
+            "x": 1.64,
+            "y": 1.45,
+            "a": -0.03490658503988659
+          },
+          "confidence": 0.33366894721984863
+        }
+      ],
+      "elements": {
+        "n": 36,
+        "correct": 27,
+        "confusion": {
+          "obstacle→obstacle": 9,
+          "zebra→zebra": 9,
+          "gap→gap": 9,
+          "ramp→normal": 9
+        },
+        "notice": "Geometric approach samples, 0.30–0.58 m from each feature; includes unsupported classes."
+      }
     }
   ]
 }

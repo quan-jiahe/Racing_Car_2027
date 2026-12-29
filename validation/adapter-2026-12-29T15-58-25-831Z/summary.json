@@ -1,0 +1,204 @@
+{
+  "mode": "external independent Python HTTP closed-loop",
+  "health": {
+    "status": "ok",
+    "input": "pixels + relative sensors only",
+    "policy": "algorithm.native.Policy",
+    "calibration": {
+      "version": "QJ27-1",
+      "note": "示例相机和算法参数；真实安装需标定",
+      "camera": {
+        "w": 188,
+        "h": 120,
+        "height": 0.23,
+        "forward": 0.085,
+        "pitch": 35,
+        "hfov": 100,
+        "fps": 30,
+        "distortion": 0,
+        "gray": false
+      },
+      "options": {
+        "laneWidth": 0.45,
+        "speed": 0.55,
+        "ringSpeed": 0.35,
+        "lookahead": 0.43,
+        "order": 1,
+        "allowStraightGap": false,
+        "maxGap": 0.85,
+        "magAssist": true,
+        "magAxisDeg": 0,
+        "magPhaseBias": 0,
+        "pidKp": 0,
+        "pidKi": 0,
+        "pidKd": 0
+      },
+      "vehicle": {
+        "track": 0.155,
+        "axle": 0.175,
+        "encoderScale": null,
+        "gyroBias": null,
+        "gainsCalibrated": false
+      }
+    },
+    "version": 1,
+    "entry": "user_python_policy.py",
+    "files": [
+      "algorithm\\__init__.py",
+      "algorithm\\build_native.py",
+      "algorithm\\c\\qj.c",
+      "algorithm\\c\\qj.h",
+      "algorithm\\c\\qj_control.c",
+      "algorithm\\c\\qj_elements.c",
+      "algorithm\\c\\qj_image.c",
+      "algorithm\\c\\qj_internal.h",
+      "algorithm\\c\\qj_trace.c",
+      "algorithm\\calibration.json",
+      "algorithm\\native.py",
+      "user_python_policy.py"
+    ]
+  },
+  "scenes": [
+    {
+      "scenario": "right",
+      "settings": {
+        "pitch": 2,
+        "height": 5,
+        "forward": 0,
+        "side": 4,
+        "yaw": 1,
+        "roll": 1,
+        "fx": 2,
+        "fy": -1,
+        "cx": 1,
+        "cy": -1,
+        "k1": -0.025,
+        "k2": 0,
+        "p1": 0,
+        "p2": 0,
+        "vibration": 0.6,
+        "exposure": 8,
+        "flicker": 8,
+        "delay": 67,
+        "jitter": 15,
+        "timeout": 150,
+        "gyroNoise": 0.8,
+        "drift": 0.04,
+        "ticks": 360,
+        "leftScale": 0.2,
+        "rightScale": -0.2,
+        "track": 2,
+        "leftMotor": -3,
+        "rightMotor": 1,
+        "deadZone": 0.025,
+        "fault": "none",
+        "faultAt": 4,
+        "duration": 1
+      },
+      "camera": {
+        "w": 188,
+        "h": 120,
+        "height": 0.23,
+        "forward": 0.085,
+        "pitch": 35,
+        "hfov": 100,
+        "fps": 30,
+        "distortion": 0,
+        "gray": false
+      },
+      "environment": {
+        "seed": 27,
+        "edge": false,
+        "brightness": 1,
+        "shadow": 0,
+        "noise": 0.7,
+        "glare": 0,
+        "blur": 0,
+        "dropout": 0,
+        "magEnabled": false
+      },
+      "faultMotionFrames": 0,
+      "framesLost": 0,
+      "staleStops": 0,
+      "saturatedFrames": 0,
+      "peakDelayMs": 81.86983225677857,
+      "stop": "end",
+      "success": false,
+      "issues": [
+        "offRoadSec"
+      ],
+      "frames": 565,
+      "t": 18.83333333333319,
+      "pose": {
+        "x": 3.3159012554474008,
+        "y": 1.7503606593620749,
+        "a": 0.12685237186950216
+      },
+      "rings": {
+        "R1": 1
+      },
+      "missing": 0,
+      "phase": "practice",
+      "stoppedAfterFinish": false,
+      "gateContacts": 0,
+      "coneContacts": 0,
+      "estimatedRingPenalty": 0,
+      "crossOk": 0,
+      "crossFail": 0,
+      "zebra": 0,
+      "offRoadSec": 0.8333333333333321,
+      "brickContacts": 0,
+      "gapIllegal": 0,
+      "coneOuter": 0,
+      "gatePass": 0,
+      "gateMiss": 0,
+      "rmsCm": 9.479538876284133,
+      "maxCm": 22.000634559216014,
+      "timedSec": null,
+      "completed": false,
+      "stageChanges": [
+        {
+          "t": 0,
+          "stage": "lane",
+          "pred": "ring_right"
+        },
+        {
+          "t": 1.7666666666666662,
+          "stage": "ring_approach",
+          "pred": "ring_right"
+        },
+        {
+          "t": 3.366666666666662,
+          "stage": "ring_turn",
+          "pred": "ring_right"
+        },
+        {
+          "t": 16.266666666666467,
+          "stage": "lane",
+          "pred": "normal"
+        }
+      ],
+      "firstFailure": {
+        "reason": "offroad",
+        "frame": 467,
+        "t": 15.533333333333132,
+        "pose": {
+          "x": 1.7449702357675023,
+          "y": 1.5871855925030884,
+          "a": -0.3593673889152758
+        }
+      },
+      "recognitionConfusion": {
+        "normal→ring_right": 87,
+        "ring_right→ring_right": 59,
+        "normal→cross": 6,
+        "normal→normal": 48,
+        "normal→curve": 289,
+        "normal→gap": 66,
+        "normal→figure8": 10
+      },
+      "httpMeanMs": 4.950794513274328,
+      "httpP95Ms": 6.232199999999466
+    }
+  ]
+}
