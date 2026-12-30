@@ -29,7 +29,7 @@ def build_windows_clang(directory, sources, output):
     linker = shutil.which("lld-link")
     if not clang or not linker:
         raise RuntimeError("请将 MinGW-w64 gcc 或 x64 Clang 与 lld-link 加入 PATH")
-    functions = ["sinf", "cosf", "atanf", "tanf"]
+    functions = ["sinf", "cosf", "atanf", "tanf", "sqrtf"]
     headers = "".join(f"float {name}(float);\n" for name in functions)
     (directory / "math.h").write_text(
         headers + "#define fabsf __builtin_fabsf\nfloat atan2f(float,float);\n"

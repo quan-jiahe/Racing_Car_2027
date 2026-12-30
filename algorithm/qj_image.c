@@ -65,8 +65,33 @@ static int segment(Color c, int threshold, int shadow) {
     return gray(c) > (neutral ? shadow : threshold);
 }
 
-void qj_segment(QjCar *car, const uint8_t *pixels, int stride,
-                QjFormat format, QjOutput *out) {
+/* 逆透视横向格距 34 mm，窄通道内单靠格点会丢掉毫米级的横偏。
+ * 仅在选定的边界两格间回查原图，取白色与外侧像素交界的中点。
+ * step 指向白路内部，outside 是紧贴白路的外侧格。 */
+float qj_edge_y(const QjCar *car, const QjImage *image, const QjOutput *out,
+                int row, int outside, int step) {
+    int cell = row*QJ_COLS + outside;
+    int width = car->camera.width;
+    int start = car->lookup[cell], end = car->lookup[cell+step];
+    int x0 = start%width, y0 = start/width;
+    int dx = end%width - x0, dy = end/width - y0;
+    int count = abs(dx);
+    float fraction = 0.5f;
+    for (int i = 1; i <= count; ++i) {
+        int y = y0 + (dy*i + (dy >= 0 ? count/2 : -count/2))/count;
+        Color c = pixel(image->pixels + y*image->stride, x0+(dx > 0 ? i : -i), image->format);
+        if (segment(c, out->threshold, out->shadow_threshold) == 1) {
+            fraction = (i-0.5f)/count;
+            break;
+        }
+    }
+    return col_y(outside) + step*fraction*QJ_DY;
+}
+
+void qj_segment(QjCar *car, const QjImage *image, QjOutput *out) {
+    const uint8_t *pixels = image->pixels;
+    int stride = image->stride;
+    QjFormat format = image->format;
     int width = car->camera.width;
     for (int i = 0; i < 256; ++i) car->histogram[i] = 0;
     /* 在原图统计，避免逆透视采样密度和视野外填充改变阈值。 */
@@ -78,6 +103,7 @@ void qj_segment(QjCar *car, const uint8_t *pixels, int stride,
     out->threshold = otsu(car->histogram, 255);
     out->shadow_threshold = format == QJ_GRAY8 ? out->threshold :
                             otsu(car->histogram, out->threshold);
+    car->red_pixels = 0;
     for (int i = 0; i < QJ_CELLS; ++i) {
         int index = car->lookup[i];
         if (index < 0) {
@@ -86,6 +112,7 @@ void qj_segment(QjCar *car, const uint8_t *pixels, int stride,
         }
         Color c = pixel(pixels + index/width*stride, index%width, format);
         out->mask[i] = segment(c, out->threshold, out->shadow_threshold);
+        if (out->mask[i] == 2) ++car->red_pixels;
         car->dark[i] = c.r < 70 && c.g < 70 && c.b < 70;
     }
 }

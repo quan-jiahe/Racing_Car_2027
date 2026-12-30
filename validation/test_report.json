@@ -1,6 +1,6 @@
 {
   "version": "QJ27-v1.1",
-  "time": "2026-12-29T16:10:18.892Z",
+  "time": "2026-12-30T03:43:15.802Z",
   "node": "v24.16.0",
   "checks": [
     {
@@ -210,8 +210,8 @@
       "accuracy": 0.971830985915493,
       "ringFalsePositives": 0,
       "negativeTotal": 35,
-      "meanMs": 3.3869816901408414,
-      "p95Ms": 5.586000000000013,
+      "meanMs": 3.292008450704226,
+      "p95Ms": 4.238800000000083,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
@@ -289,8 +289,8 @@
       "accuracy": 0.9859154929577465,
       "ringFalsePositives": 0,
       "negativeTotal": 35,
-      "meanMs": 2.738519718309875,
-      "p95Ms": 3.501900000000205,
+      "meanMs": 2.787825352112673,
+      "p95Ms": 3.5266999999998916,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
@@ -357,8 +357,8 @@
       "accuracy": 0.9859154929577465,
       "ringFalsePositives": 1,
       "negativeTotal": 35,
-      "meanMs": 2.7267154929577693,
-      "p95Ms": 3.2370999999998276,
+      "meanMs": 2.8300563380281845,
+      "p95Ms": 3.778899999999794,
       "matrix": {
         "ring_left→ring_left": 9,
         "ring_right→ring_right": 9,
@@ -437,8 +437,8 @@
         "a": 0.00036512851473764426
       },
       "minEndM": 0.14369550801623074,
-      "renderMeanMs": 1.8743058139534854,
-      "algorithmMeanMs": 2.7044936046511734,
+      "renderMeanMs": 2.129990116279069,
+      "algorithmMeanMs": 2.7531058139534887,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -484,8 +484,8 @@
         "a": -0.2615592706124338
       },
       "minEndM": 0.149615801073717,
-      "renderMeanMs": 1.786836904761909,
-      "algorithmMeanMs": 2.7729908730158987,
+      "renderMeanMs": 2.400861111111143,
+      "algorithmMeanMs": 3.0011083333333195,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -531,8 +531,8 @@
         "a": -0.0005790048120781416
       },
       "minEndM": 0.14140656109126393,
-      "renderMeanMs": 1.7376481481481352,
-      "algorithmMeanMs": 2.8130748538011567,
+      "renderMeanMs": 1.9886900584795133,
+      "algorithmMeanMs": 2.7291902534112755,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -595,8 +595,8 @@
         "a": 0.15473142182511712
       },
       "minEndM": 0.139967732417984,
-      "renderMeanMs": 1.7496202729045043,
-      "algorithmMeanMs": 2.8249426900584567,
+      "renderMeanMs": 2.0489495126705406,
+      "algorithmMeanMs": 2.913152436647157,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -651,16 +651,16 @@
       "success": true,
       "issues": [],
       "stop": "end",
-      "frames": 860,
-      "t": 28.666666666665254,
+      "frames": 853,
+      "t": 28.433333333331934,
       "lastPose": {
-        "x": 3.505921207787172,
-        "y": 1.7801065797065223,
-        "a": -0.10996772178855824
+        "x": 3.5042413084786177,
+        "y": 1.7946845590430536,
+        "a": -0.017915009578349073
       },
-      "minEndM": 0.14544568242639633,
-      "renderMeanMs": 1.7429070930232102,
-      "algorithmMeanMs": 2.862651860465108,
+      "minEndM": 0.14585557948392733,
+      "renderMeanMs": 1.9554103165299417,
+      "algorithmMeanMs": 2.8799681125439633,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -668,17 +668,17 @@
           "pred": "figure8"
         },
         {
-          "t": 1.733333333333328,
+          "t": 0.8666666666666645,
           "stage": "ring_approach",
           "pred": "figure8"
         },
         {
-          "t": 3.566666666666655,
+          "t": 4.033333333333318,
           "stage": "ring_turn",
           "pred": "cross"
         },
         {
-          "t": 25.899999999998744,
+          "t": 25.56666666666543,
           "stage": "lane",
           "pred": "cross"
         }
@@ -702,8 +702,8 @@
       "coneOuter": 0,
       "gatePass": 0,
       "gateMiss": 0,
-      "rmsCm": 3.2899588266734234,
-      "maxCm": 9.705070547793552,
+      "rmsCm": 0.10830966075429578,
+      "maxCm": 0.5315440956946471,
       "timedSec": null,
       "completed": false
     },
@@ -720,16 +720,16 @@
       "success": true,
       "issues": [],
       "stop": "end",
-      "frames": 860,
-      "t": 28.666666666665254,
+      "frames": 853,
+      "t": 28.433333333331934,
       "lastPose": {
-        "x": 3.507023111103756,
-        "y": 1.816114075885666,
-        "a": 0.10128093811701942
+        "x": 3.504292089614755,
+        "y": 1.7999966760675954,
+        "a": 0.0010066968502046667
       },
-      "minEndM": 0.14388208436111086,
-      "renderMeanMs": 1.7147367441860086,
-      "algorithmMeanMs": 2.829767209302374,
+      "minEndM": 0.14570791042315806,
+      "renderMeanMs": 1.9812502930831752,
+      "algorithmMeanMs": 2.9697566236810764,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -737,17 +737,17 @@
           "pred": "figure8"
         },
         {
-          "t": 1.733333333333328,
+          "t": 0.8666666666666645,
           "stage": "ring_approach",
           "pred": "figure8"
         },
         {
-          "t": 3.566666666666655,
+          "t": 4.033333333333318,
           "stage": "ring_turn",
           "pred": "cross"
         },
         {
-          "t": 25.899999999998744,
+          "t": 25.56666666666543,
           "stage": "lane",
           "pred": "cross"
         }
@@ -771,8 +771,8 @@
       "coneOuter": 0,
       "gatePass": 0,
       "gateMiss": 0,
-      "rmsCm": 3.600136067465929,
-      "maxCm": 10.71329312109704,
+      "rmsCm": 0.0901678051030947,
+      "maxCm": 0.16193784771157638,
       "timedSec": null,
       "completed": false
     },
@@ -793,8 +793,8 @@
         "a": 2.0801323379831012e-16
       },
       "minEndM": 0.14490434486166803,
-      "renderMeanMs": 1.8306714285715107,
-      "algorithmMeanMs": 2.782896894410024,
+      "renderMeanMs": 1.8562645962731763,
+      "algorithmMeanMs": 2.7059378881988874,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -842,8 +842,8 @@
         "a": 5.823076173638446e-16
       },
       "minEndM": 0.14192870817949643,
-      "renderMeanMs": 1.8616984210527574,
-      "algorithmMeanMs": 2.8507910526314126,
+      "renderMeanMs": 1.8245815789474076,
+      "algorithmMeanMs": 2.6266105263159263,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -889,8 +889,8 @@
         "a": 2.3150615788671114e-16
       },
       "minEndM": 0.14503229993535172,
-      "renderMeanMs": 5.887414371257435,
-      "algorithmMeanMs": 2.6972137724550342,
+      "renderMeanMs": 5.962413173652662,
+      "algorithmMeanMs": 2.5702682634729785,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -925,27 +925,29 @@
       "sceneCfg": {},
       "conditions": {},
       "profile": "clean",
-      "success": false,
-      "issues": [
-        "contact",
-        "brickContacts"
-      ],
-      "stop": "contact",
-      "frames": 45,
-      "t": 1.4791666666666623,
+      "success": true,
+      "issues": [],
+      "stop": "end",
+      "frames": 266,
+      "t": 8.866666666666378,
       "lastPose": {
-        "x": 1.1701369012934322,
-        "y": 1.4658104653986108,
-        "a": 0.22666100962679595
+        "x": 3.600614298516368,
+        "y": 1.55217403480846,
+        "a": 0.2040059018373849
       },
-      "minEndM": 2.587991043665467,
-      "renderMeanMs": 6.14967555555591,
-      "algorithmMeanMs": 2.455124444444583,
+      "minEndM": 0.14940152019007458,
+      "renderMeanMs": 6.222426315789521,
+      "algorithmMeanMs": 2.540989849624135,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
-          "stage": "lane",
+          "stage": "pass_brick",
           "pred": "obstacle"
+        },
+        {
+          "t": 7.933333333333096,
+          "stage": "lane",
+          "pred": "gap"
         }
       ],
       "rings": {},
@@ -959,13 +961,13 @@
       "crossFail": 0,
       "zebra": 0,
       "offRoadSec": 0,
-      "brickContacts": 1,
+      "brickContacts": 0,
       "gapIllegal": 0,
       "coneOuter": 0,
       "gatePass": 0,
       "gateMiss": 0,
-      "rmsCm": 5.960960396050203,
-      "maxCm": 9.710863791592473,
+      "rmsCm": 0.47893618785394243,
+      "maxCm": 1.4522807439473873,
       "timedSec": null,
       "completed": false
     },
@@ -992,8 +994,8 @@
         "a": 0.02413321061627221
       },
       "minEndM": 0.14736182269789092,
-      "renderMeanMs": 4.909242700729793,
-      "algorithmMeanMs": 2.717623357664096,
+      "renderMeanMs": 5.9232076642335025,
+      "algorithmMeanMs": 2.8650116788320683,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -1045,8 +1047,8 @@
         "a": -0.021064689194556913
       },
       "minEndM": 0.1441939563217431,
-      "renderMeanMs": 4.876022909090878,
-      "algorithmMeanMs": 2.6976556363636868,
+      "renderMeanMs": 6.5678189090909225,
+      "algorithmMeanMs": 3.0063683636364424,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -1083,22 +1085,21 @@
       "profile": "clean",
       "success": false,
       "issues": [
-        "contact",
+        "stopped",
         "missing",
-        "brickContacts",
-        "offRoadSec"
+        "crossFail"
       ],
-      "stop": "contact",
-      "frames": 2110,
-      "t": 70.30416666665752,
+      "stop": "stopped",
+      "frames": 2177,
+      "t": 72.56666666665546,
       "lastPose": {
-        "x": 2.1668684710750545,
-        "y": 4.744579386972429,
-        "a": -0.29241065823825013
+        "x": 6.263563879294922,
+        "y": 3.5460411697697682,
+        "a": -0.5815141114301504
       },
       "minEndM": 0.02085407970183844,
-      "renderMeanMs": 9.243965971564018,
-      "algorithmMeanMs": 2.789621895734763,
+      "renderMeanMs": 12.310999724391419,
+      "algorithmMeanMs": 3.0129154340836286,
       "stageChanges": [
         {
           "t": 0.03333333333333333,
@@ -1106,74 +1107,69 @@
           "pred": "zebra"
         },
         {
-          "t": 6.766666666666496,
+          "t": 6.099999999999867,
           "stage": "ring_approach",
           "pred": "figure8"
         },
         {
-          "t": 8.666666666666389,
+          "t": 9.033333333333035,
           "stage": "ring_turn",
           "pred": "cross"
         },
         {
-          "t": 31.699999999998415,
+          "t": 30.533333333331814,
           "stage": "lane",
+          "pred": "cross"
+        },
+        {
+          "t": 41.4333333333312,
+          "stage": "ring_approach",
+          "pred": "ring_left"
+        },
+        {
+          "t": 43.233333333331096,
+          "stage": "ring_turn",
+          "pred": "ring_left"
+        },
+        {
+          "t": 53.99999999999715,
+          "stage": "lane",
+          "pred": "ring_left"
+        },
+        {
+          "t": 58.033333333330255,
+          "stage": "pass_brick",
           "pred": "curve"
         },
         {
-          "t": 40.96666666666456,
-          "stage": "ring_approach",
-          "pred": "ring_left"
-        },
-        {
-          "t": 41.99999999999783,
-          "stage": "ring_turn",
-          "pred": "ring_left"
-        },
-        {
-          "t": 51.099999999997316,
+          "t": 66.46666666666101,
           "stage": "lane",
-          "pred": "ring_left"
-        },
-        {
-          "t": 52.33333333333058,
-          "stage": "ring_approach",
-          "pred": "ring_left"
-        },
-        {
-          "t": 53.79999999999716,
-          "stage": "ring_turn",
-          "pred": "ring_left"
-        },
-        {
-          "t": 63.73333333332993,
-          "stage": "lane",
-          "pred": "ring_left"
+          "pred": "normal"
         }
       ],
       "rings": {
         "F8R": 1,
-        "F8L": 0,
+        "F8L": 1,
         "L1": 1
       },
-      "missing": 4,
+      "missing": 3,
       "phase": "exit",
       "stoppedAfterFinish": false,
       "gateContacts": 0,
       "coneContacts": 0,
-      "estimatedRingPenalty": 120,
+      "estimatedRingPenalty": 90,
       "crossOk": 1,
-      "crossFail": 0,
+      "crossFail": 1,
       "zebra": 1,
-      "offRoadSec": 7.099999999999596,
-      "brickContacts": 1,
+      "offRoadSec": 0,
+      "brickContacts": 0,
       "gapIllegal": 0,
       "coneOuter": 0,
       "gatePass": 0,
       "gateMiss": 0,
-      "rmsCm": 14.292013153784591,
-      "maxCm": 70.70925001025631,
-      "timedSec": 68.83749999999085,
+      "rmsCm": 2.462223511999691,
+      "maxCm": 17.881232196412622,
+      "timedSec": 71.0999999999888,
       "completed": false
     }
   ],

@@ -110,7 +110,6 @@ void qj_classify(const QjCar *car, const QjSettings *cfg, QjOutput *out) {
     float width = cfg->lane_width;
     match_shapes(out, width/2);
     int red = 0, near_red = 0, near = 0, far = 0, stripes = 0;
-    float red_sum = 0;
     for (int row = 0; row < QJ_ROWS; ++row) {
         int dark = 0, middle = 0;
         float x = row_x(row);
@@ -118,7 +117,6 @@ void qj_classify(const QjCar *car, const QjSettings *cfg, QjOutput *out) {
             int i = row*QJ_COLS+col, mask = out->mask[i];
             if (mask == 3) continue;
             float lateral = col_y(col)-out->offset;
-            if (mask == 2 && x < 0.75f) red_sum += lateral;
             if (fabsf(lateral) < width*0.74f) {
                 if (mask == 2) {
                     ++red;
@@ -140,7 +138,6 @@ void qj_classify(const QjCar *car, const QjSettings *cfg, QjOutput *out) {
     if (red > 5 && near_red > 1) {
         out->element = QJ_BRICK;
         out->confidence = clip(red/55.0f, 0.45f, 0.95f);
-        out->avoid = red_sum > 0 ? -0.105f : 0.105f;
     } else if (stripes >= 2 && out->element == QJ_NORMAL) {
         out->element = QJ_ZEBRA;
         out->confidence = 0.60f;

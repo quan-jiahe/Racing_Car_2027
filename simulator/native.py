@@ -2,6 +2,7 @@
 
 import ctypes as ct
 import json
+import math
 from pathlib import Path
 
 from .build_native import SOURCES, load_library
@@ -20,7 +21,7 @@ ELEMENTS = (
     "obstacle",
     "unknown",
 )
-STAGES = ("lane", "ring_approach", "ring_turn")
+STAGES = ("lane", "ring_approach", "ring_turn", "pass_brick")
 FORMATS = {
     "GRAY8": (0, 1),
     "RGB888": (1, 3),
@@ -63,6 +64,8 @@ class Output(ct.Structure):
         fields("left right offset heading confidence distance radius avoid")
         + fields("element stage target threshold shadow observed using_field", INT)
         + [("rows", Row * ROWS), ("mask", ct.c_uint8 * (ROWS * COLS))]
+        + fields("eight_side", INT)
+        + fields("eight_radius eight_remaining eight_turn")
     )
 
 
@@ -106,6 +109,15 @@ def debug_result(out):
     )
     kind = ELEMENTS[out.element]
     reason = "电磁门相位引导" if out.using_field else "大津法 · 八邻域扫线"
+    target = rows[out.target] if out.target >= 0 else None
+    if STAGES[out.stage] == "pass_brick":
+        target = {**target, "c": target["c"] + out.avoid}
+        reason = "红砖通行 · 补线后跟踪可通行区域"
+    if out.eight_side:
+        side = "右" if out.eight_side > 0 else "左"
+        progress = (f"距切点 {out.eight_remaining*100:.1f} cm" if STAGES[out.stage] == "ring_approach"
+                    else f"已转 {math.degrees(out.eight_turn):.0f}°")
+        reason = f"八字 · {side}环 · 半径 {out.eight_radius*100:.1f} cm · {progress}"
     if out.left == out.right == 0:
         reason = "无可靠路面或引导信号，停车"
     return dict(
@@ -113,12 +125,16 @@ def debug_result(out):
         right=out.right,
         prediction=kind,
         stage=STAGES[out.stage],
+        eightSide=out.eight_side,
+        eightRadius=out.eight_radius,
+        eightRemaining=out.eight_remaining,
+        turn=out.eight_turn,
         confidence=out.confidence,
         offset=out.offset,
         heading=out.heading,
         ipm=ipm,
         rows=rows,
-        target=rows[out.target] if out.target >= 0 else None,
+        target=target,
         reason="C99 · " + reason,
         classification=dict(type=kind, confidence=out.confidence, d=out.distance, r=out.radius),
     )

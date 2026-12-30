@@ -17,7 +17,7 @@ typedef enum {
     QJ_NORMAL, QJ_CURVE, QJ_LEFT, QJ_RIGHT, QJ_EIGHT, QJ_CROSS,
     QJ_GAP, QJ_ENTRY, QJ_ZEBRA, QJ_BRICK, QJ_UNKNOWN, QJ_CLASSES
 } QjElement;
-typedef enum { QJ_LANE, QJ_APPROACH, QJ_TURN } QjStage;
+typedef enum { QJ_LANE, QJ_APPROACH, QJ_TURN, QJ_PASS_BRICK } QjStage;
 
 typedef struct {
     int width, height;
@@ -47,11 +47,14 @@ typedef struct {
 
 typedef struct {
     float left_mps, right_mps;
-    float offset, heading, confidence, distance, radius, avoid;
+    float offset, heading, confidence, distance, radius;
+    float avoid; /* 红砖通行目标 y = rows[target_row].center + avoid，单位 m */
     int element, stage, target_row, threshold, shadow_threshold;
     int observed, using_field;
     QjRow rows[QJ_ROWS];
     uint8_t mask[QJ_CELLS];    /* 0 背景，1 白路，2 砖，3 视野外 */
+    int eight_side; /* +1 右环，-1 左环，0 未进入八字控制 */
+    float eight_radius, eight_remaining, eight_turn; /* 半径、切线方向剩余距离、转角 */
 } QjOutput;
 
 typedef struct {
@@ -59,8 +62,12 @@ typedef struct {
     int has_odometry, in_gap;
     float previous_m, gap_start, cooldown, prior;
     float remaining, radius, turn;
+    float tangent_x, tangent_y, tangent_heading; /* 八字公共切点及直道方向，车体系 */
+    int tangent_seen;
     float integral, previous_error;
     int has_error;
+    float brick_trim; /* 通过窄通道时补偿左右轮不对称，单位 rad/s */
+    float left_brick_m, right_brick_m; /* 砖离开近场视野后，还需保持避让的里程 */
 } QjControl;
 
 /* 每辆车各有一份上下文，放在静态 RAM。无堆分配，无图像整帧拷贝。 */
@@ -71,6 +78,7 @@ typedef struct {
     uint32_t histogram[256];
     uint8_t contour[(QJ_ROWS + 2) * (QJ_COLS + 2)];
     uint8_t dark[QJ_CELLS];
+    int red_pixels;
 } QjCar;
 
 void qj_init(QjCar *car, const QjCamera *camera);

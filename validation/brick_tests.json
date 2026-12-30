@@ -1,0 +1,173 @@
+[
+  {
+    "name": "bench",
+    "passed": true,
+    "seconds": 8.933,
+    "seen": 206,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      15.76,
+      15.15,
+      15.53,
+      15.14,
+      15.44
+    ]
+  },
+  {
+    "name": "mirror",
+    "passed": true,
+    "seconds": 8.933,
+    "seen": 207,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      14.91,
+      15.35,
+      15.4,
+      15.38,
+      15.16
+    ]
+  },
+  {
+    "name": "rightStart",
+    "passed": true,
+    "seconds": 8.933,
+    "seen": 207,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      13.22,
+      14.53,
+      15.59,
+      15.14,
+      15.37
+    ]
+  },
+  {
+    "name": "leftStart",
+    "passed": true,
+    "seconds": 8.933,
+    "seen": 207,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      15.95,
+      16.58,
+      15.08,
+      15.18,
+      15.39
+    ]
+  },
+  {
+    "name": "singleRight",
+    "passed": true,
+    "seconds": 6.967,
+    "seen": 49,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      32.38
+    ]
+  },
+  {
+    "name": "singleLeft",
+    "passed": true,
+    "seconds": 6.967,
+    "seen": 47,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      30.22
+    ]
+  },
+  {
+    "name": "bend",
+    "passed": true,
+    "seconds": 9.933,
+    "seen": 176,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      13.78,
+      15.76,
+      15.07,
+      15.44
+    ]
+  },
+  {
+    "name": "complex",
+    "passed": true,
+    "seconds": 9.333,
+    "seen": 217,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      12.51,
+      18.48,
+      12.21,
+      18.22,
+      12.29
+    ]
+  },
+  {
+    "name": "shadow",
+    "passed": true,
+    "seconds": 8.967,
+    "seen": 206,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      15.69,
+      15.1,
+      15.7,
+      15.53,
+      15.34
+    ]
+  },
+  {
+    "name": "drop",
+    "passed": true,
+    "seconds": 8.967,
+    "seen": 197,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      15.77,
+      15.26,
+      15.54,
+      15.3,
+      15.31
+    ]
+  },
+  {
+    "name": "stress",
+    "passed": true,
+    "seconds": 9.1,
+    "seen": 205,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      31.23,
+      10.21,
+      19.19,
+      19.59,
+      18.84
+    ]
+  },
+  {
+    "name": "tight",
+    "passed": true,
+    "seconds": 8.5,
+    "seen": 172,
+    "contacts": 0,
+    "offRoadSec": 0,
+    "clearanceMm": [
+      3.33,
+      2.69,
+      2.78,
+      2.65,
+      2.87
+    ]
+  }
+]

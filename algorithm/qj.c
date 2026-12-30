@@ -42,8 +42,9 @@ void qj_reset(QjCar *car) {
 
 void qj_step(QjCar *car, const uint8_t *pixels, int stride_bytes, QjFormat format,
              const QjSensors *sensors, const QjSettings *settings, QjOutput *out) {
-    qj_segment(car, pixels, stride_bytes, format, out);
+    QjImage image = {pixels, stride_bytes, format};
+    qj_segment(car, &image, out);
     qj_trace(car, settings, out);
     qj_classify(car, settings, out);
-    qj_drive(&car->control, sensors, settings, out);
+    qj_drive(car, &image, sensors, settings, out);
 }

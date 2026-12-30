@@ -15,7 +15,7 @@ const initial=new URLSearchParams(location.search);if(initial.has('scene')&&[...
 if(initial.has('mode')&&['replay','vision','manual','python'].includes(initial.get('mode')))$('mode').value=initial.get('mode');
 if(['magnetic','distant'].includes($('scene').value))$('magEnabled').checked=true;
 const modeNames={replay:'轨迹基准 · 非视觉控制',vision:'视觉闭环 · 传感器输入',manual:'手动驾驶 · 不接实车',python:'本地算法 · 传感器输入',trace:'已记录轨迹 · 回放'};
-const stageNames={lane:'循迹',ring_approach:'接近环入口',ring_turn:'绕环',manual:'人工',replay:'基准取帧',dropped:'丢帧',python:'Python',unknown:'不确定'};
+const stageNames={lane:'循迹',pass_brick:'红砖通行',ring_approach:'接近环入口',ring_turn:'绕环',manual:'人工',replay:'基准取帧',dropped:'丢帧',python:'Python',unknown:'不确定'};
 const groups=[
  ['安装误差与镜头',[
   ['pitch','俯角 °',-20,20,.1],['height','高度 mm',-60,60,1],['forward','前伸 mm',-100,100,1],['side','右偏 mm',-100,100,1],

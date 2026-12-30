@@ -48,7 +48,7 @@ def sanitize_sensors(s):
 def safe_result(result):
  q={'left':float(result.get('left',0)),'right':float(result.get('right',0)),'prediction':str(result.get('prediction','unknown'))[:64],'confidence':float(result.get('confidence',0)),'stage':str(result.get('stage','python'))[:64],'reason':str(result.get('reason','local Python'))[:500]}
  if not all(math.isfinite(q[k]) for k in ('left','right','confidence')):raise ValueError('nonfinite policy output')
- for k in ('offset','heading'):
+ for k in ('offset','heading','eightSide','eightRadius','eightRemaining','turn'):
   if result.get(k) is not None:
    v=float(result[k])
    if math.isfinite(v):q[k]=v

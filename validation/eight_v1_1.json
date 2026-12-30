@@ -1,0 +1,553 @@
+{
+  "version": "v1.1",
+  "scope": "first figure eight only",
+  "seed": 27,
+  "camera": "188x120 RGB888 30 Hz",
+  "speedMps": 0.55,
+  "ringSpeedMps": 0.35,
+  "passed": 16,
+  "cases": [
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "full",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 9.099999999999923,
+        "forwardCm": -4.181491921254343,
+        "lateralCm": -0.605885324262135,
+        "headingDeg": 0.8855765061935952,
+        "radiusCm": 59.72404479980469
+      },
+      "change": {
+        "timeSec": 19.966666666666583,
+        "forwardCm": -3.9108815067597114,
+        "lateralCm": -0.7410833402428991,
+        "headingDeg": -3.8105763077724464,
+        "radiusCm": 59.69623327255249
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "full:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 9.099999999999923,
+        "forwardCm": -4.181491921254343,
+        "lateralCm": -0.605885324262135,
+        "headingDeg": 0.8855765061935952,
+        "radiusCm": 59.72404479980469
+      },
+      "change": {
+        "timeSec": 19.766666666666577,
+        "forwardCm": -4.290172881937737,
+        "lateralCm": -1.0215246704720302,
+        "headingDeg": 4.188037948012165,
+        "radiusCm": 60.07663607597351
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "eight",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.033333333333326,
+        "forwardCm": -4.372298485415049,
+        "lateralCm": -0.5983067540213272,
+        "headingDeg": 0.6273080776914405,
+        "radiusCm": 60.13616919517517
+      },
+      "change": {
+        "timeSec": 14.866666666666498,
+        "forwardCm": -4.882143565216035,
+        "lateralCm": -0.3766185754455531,
+        "headingDeg": -4.558475552181352,
+        "radiusCm": 59.53184962272644
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "eight:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.033333333333326,
+        "forwardCm": -4.372298485415049,
+        "lateralCm": -0.5983067540213272,
+        "headingDeg": 0.6273080776914405,
+        "radiusCm": 60.13616919517517
+      },
+      "change": {
+        "timeSec": 14.733333333333166,
+        "forwardCm": -4.3695935121369045,
+        "lateralCm": -0.7223380215957365,
+        "headingDeg": 4.251634928010743,
+        "radiusCm": 60.12383699417114
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "complex",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 14.466666666666503,
+        "forwardCm": -4.120273339509106,
+        "lateralCm": -0.4927361793543924,
+        "headingDeg": -0.08855219035350599,
+        "radiusCm": 59.99295711517334
+      },
+      "change": {
+        "timeSec": 25.300000000000033,
+        "forwardCm": -4.716512070855439,
+        "lateralCm": -0.4500750514974792,
+        "headingDeg": -4.588651966484097,
+        "radiusCm": 59.51801538467407
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.6,
+      "scenario": "complex:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 14.466666666666503,
+        "forwardCm": -4.120273339509106,
+        "lateralCm": -0.4927361793543924,
+        "headingDeg": -0.08855219035350599,
+        "radiusCm": 59.99295711517334
+      },
+      "change": {
+        "timeSec": 25.133333333333365,
+        "forwardCm": -4.418020170397474,
+        "lateralCm": -0.8151339097180363,
+        "headingDeg": 4.457052516242027,
+        "radiusCm": 60.267484188079834
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "full",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 9.566666666666569,
+        "forwardCm": 2.355424949340245,
+        "lateralCm": 3.307666006450206,
+        "headingDeg": -2.2319670035524166,
+        "radiusCm": 67.43760108947754
+      },
+      "change": {
+        "timeSec": 20.633333333333216,
+        "forwardCm": 3.8698153967370077,
+        "lateralCm": 1.9716054288130287,
+        "headingDeg": -7.528883360059155,
+        "radiusCm": 62.46713995933533
+      },
+      "diagnostics": [
+        {
+          "t": 10.86666666666655,
+          "type": "ring_aborted",
+          "id": "F8L",
+          "angleDeg": -83
+        }
+      ]
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "full:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 9.566666666666569,
+        "forwardCm": 2.355424949340245,
+        "lateralCm": 3.307666006450206,
+        "headingDeg": -2.2319670035524166,
+        "radiusCm": 67.43760108947754
+      },
+      "change": {
+        "timeSec": 20.533333333333214,
+        "forwardCm": -1.3146867049406823,
+        "lateralCm": 2.096393786406647,
+        "headingDeg": 2.6573622897897033,
+        "radiusCm": 64.14356827735901
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "eight",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.099999999999991,
+        "forwardCm": 0.2526771637370917,
+        "lateralCm": 2.5051720151001877,
+        "headingDeg": -0.9022393759509192,
+        "radiusCm": 66.72002673149109
+      },
+      "change": {
+        "timeSec": 15.199999999999804,
+        "forwardCm": 1.550265786027305,
+        "lateralCm": 1.7139130900578614,
+        "headingDeg": -5.56825724745638,
+        "radiusCm": 61.40491962432861
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "eight:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.099999999999991,
+        "forwardCm": 0.2526771637370917,
+        "lateralCm": 2.5051720151001877,
+        "headingDeg": -0.9022393759509192,
+        "radiusCm": 66.72002673149109
+      },
+      "change": {
+        "timeSec": 15.099999999999804,
+        "forwardCm": -0.6225703538155436,
+        "lateralCm": 1.720812264920979,
+        "headingDeg": 2.265766938078469,
+        "radiusCm": 63.633131980895996
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "complex",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 14.29999999999982,
+        "forwardCm": -1.3073656815074222,
+        "lateralCm": 0.47363474319368465,
+        "headingDeg": 2.661839460252593,
+        "radiusCm": 65.68828821182251
+      },
+      "change": {
+        "timeSec": 25.5,
+        "forwardCm": 0.384061268696989,
+        "lateralCm": 0.638960221336582,
+        "headingDeg": -5.093531587502817,
+        "radiusCm": 60.40586829185486
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "stress",
+      "radiusM": 0.6,
+      "scenario": "complex:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "eight_exit",
+      "entry": {
+        "timeSec": 14.29999999999982,
+        "forwardCm": -1.3073656815074222,
+        "lateralCm": 0.47363474319368465,
+        "headingDeg": 2.661839460252593,
+        "radiusCm": 65.68828821182251
+      },
+      "change": {
+        "timeSec": 25.266666666666662,
+        "forwardCm": -1.2422922163807473,
+        "lateralCm": 0.714257304104837,
+        "headingDeg": 1.7981349038764967,
+        "radiusCm": 63.534015417099
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.5,
+      "scenario": "eight",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.033333333333326,
+        "forwardCm": -4.372573077903885,
+        "lateralCm": -0.5734031950208607,
+        "headingDeg": 0.4594353347324177,
+        "radiusCm": 50.075799226760864
+      },
+      "change": {
+        "timeSec": 13.13333333333319,
+        "forwardCm": -3.8258610896465317,
+        "lateralCm": -0.33102587720417187,
+        "headingDeg": -4.628906182071488,
+        "radiusCm": 50.07009506225586
+      },
+      "diagnostics": [
+        {
+          "t": 23.166666666666654,
+          "type": "ring_aborted",
+          "id": "F8L",
+          "angleDeg": -79
+        }
+      ]
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.5,
+      "scenario": "eight:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.033333333333326,
+        "forwardCm": -4.372573077903885,
+        "lateralCm": -0.5734031950208607,
+        "headingDeg": 0.4594353347324177,
+        "radiusCm": 50.075799226760864
+      },
+      "change": {
+        "timeSec": 12.89999999999986,
+        "forwardCm": -4.236482341399483,
+        "lateralCm": -0.6709906596275461,
+        "headingDeg": 4.979976956284687,
+        "radiusCm": 49.82406198978424
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.7,
+      "scenario": "eight",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8R",
+        "F8L"
+      ],
+      "actual": [
+        "F8R",
+        "F8L"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.0666666666666575,
+        "forwardCm": -3.209904774312977,
+        "lateralCm": -0.5079556000837648,
+        "headingDeg": 0.4381878088823972,
+        "radiusCm": 68.43745112419128
+      },
+      "change": {
+        "timeSec": 16.66666666666649,
+        "forwardCm": -4.114930238233239,
+        "lateralCm": -0.5641472618492793,
+        "headingDeg": -3.7347549773390187,
+        "radiusCm": 69.82061862945557
+      },
+      "diagnostics": []
+    },
+    {
+      "profile": "bench",
+      "radiusM": 0.7,
+      "scenario": "eight:left",
+      "success": true,
+      "issues": [],
+      "expected": [
+        "F8L",
+        "F8R"
+      ],
+      "actual": [
+        "F8L",
+        "F8R"
+      ],
+      "missed": false,
+      "offRoadSec": 0,
+      "stop": "end",
+      "entry": {
+        "timeSec": 4.0666666666666575,
+        "forwardCm": -3.209904774312977,
+        "lateralCm": -0.5079556000837648,
+        "headingDeg": 0.4381878088823972,
+        "radiusCm": 68.43745112419128
+      },
+      "change": {
+        "timeSec": 16.499999999999822,
+        "forwardCm": -3.5234770885192335,
+        "lateralCm": -0.8249777384061074,
+        "headingDeg": 3.386088998548587,
+        "radiusCm": 70.34536600112915
+      },
+      "diagnostics": []
+    }
+  ]
+}

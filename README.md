@@ -1,4 +1,4 @@
-# QJ27 曲径通幽 · 视觉算法仿真实验室
+# QJ27 曲径通幽 · 视觉算法仿真实验室 v1.1
 
 **[C99 工程与板端接入](board/README.md)** · **[C 版验收](C99_ACCEPTANCE.md)** · **新版使用指南**　[实车环境、参数含义和复测命令](SIMULATION.md) · [本次仿真验收](SIMULATION_ACCEPTANCE.md)
 
@@ -20,6 +20,16 @@
 
 ### 下载 ZIP 到其他电脑
 默认 C99 闭环使用 Python 3.10 以上版本的标准库和电脑端 C 编译器。本机使用 x64 Clang 与 lld-link，也可以使用 MinGW-w64 gcc。Node.js 用于批测。USB 相机预览和独立插件示例需要 OpenCV，可通过 00_安装算法依赖.cmd 安装。
+
+### 复测八字
+
+从车库起跑可复现出弯后的入环偏差。选择“全赛道”或“复杂组合”，分别测试先右后左、先左后右。控制提示会显示当前环、拟合半径、入环前沿切线的剩余距离或环内累计转角。
+
+启动 C99 桥接后，运行 `node simulator/adapter_batch.js --check-eight --port=8778`。专项测试覆盖独立八字和两条全程赛道的两种顺序，在全程赛道上只验收到第一次驶出八字。参数和判据见[八字调试](board/README.md#八字调试)。
+
+### 复测红砖
+
+启动本地桥接并选择 C99 算法闭环。使用彩色相机，选择“红砖 · 交替避障”，单步查看“红砖通行”和鸟瞰图上的红色目标点。批测命令为 `node simulator/brick_tests.js 8778`，详见 [避砖调试](board/README.md#红砖调试)。灰度模式没有红色判据。
 
 ### 在 VS Code 保存后更新算法
 
@@ -53,7 +63,7 @@
 
 **[algorithm/](algorithm/) 只放板端使用的 C 源码和头文件。** [board/](board/README.md) 保存编译配置、板端接入示例与 C 单元测试。[simulator/](simulator/) 保存网页、仿真引擎、桥接与调试工具。
 
-- qj.c 负责初始化和每帧入口。qj_image.c 做图像分割，qj_trace.c 做八邻域跟踪，qj_elements.c 识别元素，qj_control.c 计算左右轮目标速度。
+- qj.c 负责初始化和每帧入口。qj_image.c 做图像分割，qj_trace.c 做八邻域跟踪，qj_elements.c 识别元素，qj_brick.c 规划红砖通行目标，qj_eight.c 跟踪八字切点和环线，qj_control.c 计算左右轮目标速度。
 - simulator/entry.py 默认加载 simulator.native.Policy。simulator/build_native.py 重新扫描 algorithm/ 并在临时目录构建动态库，simulator/native.py 传输像素、传感器数据与调试结果。
 - simulator/calibration.json 保存网页参数。导出的 qj_setup.h 放入 algorithm/ 供板端使用。
 - bridge.py：仅 localhost HTTP；转送传感器与控制，不提供任何全局位置、赛道或真值。
