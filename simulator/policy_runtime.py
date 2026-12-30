@@ -82,6 +82,8 @@ class PolicyRuntime:
                     version=self.version+1, entry=self.entry.name,
                     directory=str(ROOT if self.entry.parent == SIM else self.entry.parent),
                     files=sorted(str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p) for p in files))
+        if cls.__module__ == "simulator.native":
+            info["board"] = candidate.board
         json.dumps(info, allow_nan=False)
         return create, candidate, info
 

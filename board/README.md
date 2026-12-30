@@ -1,13 +1,34 @@
-# 曲径通幽 C99 算法工程
+# 曲径通幽 · CYT4BB7 单片机工程
 
-源码在 [algorithm/](../algorithm/)，本目录保存编译配置、示例和测试。网页的 C99 闭环和板端示例使用同一份 qj_step。算法只接收图像、相对传感器和参数。无需 Python、OpenCV 或操作系统。静态分配 QjCar 和 QjOutput，每辆车保留一份。
+打开 [project/iar/cyt4bb7.eww](project/iar/cyt4bb7.eww) 查看两个核的 IAR 工程。请保持 `board/` 和 `algorithm/` 同级，主核直接编译共享算法。逐飞库取自 [CYT4BB7_Library](https://gitee.com/seekfree/CYT4BB7_Library)，版本 V3.11.0，提交 `ed8c7aacc6f5ba1cdad2d8df8ca4736c7e1be491`。保留库、启动文件、链接脚本、许可文件及原始头注。未打包示例固件。
+
+```text
+algorithm/                 视觉、元素识别、路径控制、qj_setup.h
+board/
+  libraries/               芯片 SDK、启动代码、逐飞驱动和组件
+  project/
+    user/                  CM7_0 主循环、CM7_1 入口、中断和外设接口
+    code/                  控制任务和左右轮速度 PI
+    iar/                   双核工作区、工程文件和 icf 链接脚本
+  tests/                   电脑端 C 测试
+  check_project.py         IAR 路径和用户代码编译检查
+```
 
 ## 在 VS Code 调车
 
-1. 打开仿真根目录。运行 01_双击启动.cmd，选择 **C99 算法闭环**。如果已有旧桥接，先将它关闭。直接打开 index.html 使用 JavaScript 对照版。
-2. 编辑下表中的源文件并保存，点击网页顶部 **一键更新算法**。本地 Python 桥接会重新扫描 algorithm/ 下的 .c 和 .h 并编译，加载新库试算一帧。确认页面显示 C99 和新版本号，再点单步或开始。成功后本轮记录清空，重要记录请先导出。暂停预览由 JavaScript 生成，单步后的结果才来自 C。
-3. 默认参数在simulator/calibration.json。网页参数改完后先应用并复位，在「算法与数据」中导出 JSON 和 qj_setup.h。用前者保留下次桌面调车的参数，后者替换 algorithm/qj_setup.h。qj_setup.h 供示例使用，改它不会覆盖网页设置。
-4. 桌面需要 Python 与电脑用 C 编译器。Windows 可用 MinGW-w64 gcc 或 x64 Clang 和 lld-link。本机已验证后者。arm-none-eabi-gcc 用于交叉编译。修改 qj.h 结构体布局时要同步修改simulator/native.py。CMake 和网页均自动发现 algorithm/ 顶层新增的 .c 文件。
+1. 用 VS Code 打开整个仿真目录。关闭旧版桥接后，双击 `01_双击启动.cmd`，选择 **C99 算法闭环**。静态网页只支持离线导出。
+2. 保存代码后点 **一键更新算法**。网页重新编译 `algorithm/` 和 `board/project/code/` 顶层的 C 文件，勾选“更新时同步本地 JSON”会从 `simulator/calibration.json` 恢复桌面参数。更新成功会清空本轮记录。新增 .c 文件也要加入 IAR 主核工程。
+3. **读取板端参数** 会重新编译，通过 `car_defaults()` 读取 `algorithm/qj_setup.h` 的实际值并复位网页。可在头文件内使用 C 宏和表达式。读取不会改写文件。
+4. **写入板端工程** 使用当前面板输入，重新生成 `algorithm/qj_setup.h`，同时更新 `simulator/calibration.json` 中对应的参数。原头文件的手写内容会被替换，请把自定义代码放在其他文件。桥接编译并逐项回读，失败恢复原文件。写入只操作电脑上的源码。板上生效需要重新编译和下载固件。
+5. 同步项包括相机尺寸、帧率、标定参数、灰度标志、轮距、路宽、速度、前视距离、八字顺序、断口、电磁补偿和视觉 PID。相机格式与实际帧率由采集驱动决定。网页中的摩擦、干扰、延时等工况只供仿真。网页电机模型接收轮速目标，板端速度 PI 和引脚在 `user/board_config.h` 单独标定。
+6. 桌面端需要 Python 3.10+ 与 C 编译器。修改 `qj.h` 的输入输出结构体时同步更新 `simulator/native.py`。运行 `python board/check_project.py` 检查 IAR 文件引用，并使用 ARM GCC 编译两个核的用户代码和可选外设路径。
+
+## 板端接线与运行
+
+- 主核初始化后进入 `car_board_poll()`。彩钻风需要外部采集链路将完整、已解码的图像交给 `car_board_submit()`，传入实际行跨度、格式和同步的电磁信号。格式支持 RGB888、BGR888、RGB565、YUYV 和 GRAY8。没有电磁采样时最后一个参数传空指针。提交期间保持图像稳定。驱动层要保证实际尺寸和 `qj_camera` 一致。
+- 默认不启用具体相机和驱动输出。未实现彩钻风 USB 主机、UVC、MJPEG 解码和电磁采样。MT9V03X 仅是逐飞库已有的可选灰度输入。使用彩色红砖算法时需要彩色输入。
+- `user/board_config.h` 的电机和传感器引脚、方向、每脉冲里程及速度 PI 为待确认示例。确认板卡后再配置 `CAR_USE_IMU660RA` 和 `CAR_DRIVE_ENABLED`。八字需要实际里程和有符号的偏航增量。运行开关为低电平有效，松开或图像命令超时会清零输出。当前 150 ms 超时要求实际更新间隔小于 150 ms。
+- PIT0 每 5 ms 读编码器和可选 IMU，左右轮独立计算占空比。图像任务读取累计里程和两帧间平均偏航速率。副核保留逐飞初始化和中断入口，暂未分配控制任务。
 
 | 文件 | 主要调试内容 |
 |---|---|
@@ -18,7 +39,9 @@
 | qj_brick.c | 红砖两侧占用判断、单边补线、通行目标选择与出视野后的距离保持 |
 | qj_eight.c | 双圆弧拟合、切点跟踪、环线转向、换环和出环 |
 | qj_control.c | 前视点、横向 PID、入环和单环控制、电磁门、差速轮速目标 |
-| example/board.c | 发车复位和每帧调用示例，供板卡工程接入 |
+| project/code/car_app.c | 参数读取、发车复位和每帧调用 |
+| project/code/wheel_control.c | 速度前馈、PI 与限幅 |
+| project/user/car_board.c | 相机提交、PIT 调度、编码器、IMU、PWM |
 
 ## 八字调试
 
@@ -48,18 +71,16 @@ node simulator/adapter_batch.js --check-eight --scenes=eight,eight:left --radius
 
 [第二十二届硬件清单](https://blog.csdn.net/zhuoqingjoking97298/article/details/171411637)列出了逐飞彩钻风、彩钻风 Pro 的 USB UVC 无可编程 MCU 版本。[英飞凌说明](https://community.infineon.com/t5/TRAVEO-T2G/Traveo-T2G-USB-connectivity-eMMC-interface-and-8-CANs/td-p/996897)指出 TRAVEO T2G 无原生 USB。因此先核实模组型号和板上是否有支持 UVC 的 USB 主机采集链路。USB 转串口无法承担视频采集。额外采集模块仍需核查竞赛合规性。若尚未定板，清单中的无 MCU 凌瞳 SCC8660 是可评估的彩色方案，须确认目标板原理图、驱动和输出顺序。
 
-本工程从已经采好的像素开始。未实现 USB 枚举、UVC 传输、MJPEG 解码、驱动配置、编码器/IMU/电磁采样、电机速度环或 PWM。可先把彩钻风接电脑，执行 python -m simulator.real_adapter --camera 0 --frames 100 做无电机预览。该工具会缩放图像且传感器为占位值，不能代替实际标定和闭环试车。
-
 ## 编译和接入
 
-在仿真根目录按 Ctrl+Shift+B 生成 reports/board-m7/libqj27.a 和板端示例目标文件。独立使用时，在本目录执行以下命令。
+在仿真根目录按 Ctrl+Shift+B 生成 reports/board-m7/libqj27.a 和 reports/board-m7/libcar_app.a。IAR 工作区用于最终链接和下载。独立使用时，在本目录执行以下命令。
 
 ```sh
 cmake -S . -B build-m7 -G Ninja "-DCMAKE_TOOLCHAIN_FILE=arm-m7.cmake" -DCMAKE_BUILD_TYPE=Release
 cmake --build build-m7
 ```
 
-默认目标为 CYT4BB7 的 Cortex-M7，使用硬浮点 fpv5-d16。若 SDK 的编译器或浮点 ABI 不同，建议在板卡工程中直接加入 algorithm/ 的七个 .c，把 algorithm/ 加入头文件搜索路径，使用板卡原有编译选项和数学库。示例只需按需接入，tests 不进固件。桌面有完整 GCC 或 Clang 工具链时可运行原生单元测试。
+默认目标为 CYT4BB7 的 Cortex-M7，使用硬浮点 fpv5-d16。若 SDK 的编译器或浮点 ABI 不同，建议在板卡工程中直接加入 algorithm/ 的七个 .c，把 algorithm/ 加入头文件搜索路径，使用板卡原有编译选项和数学库。使用上述板端调度时还需加入 project/code 和匹配的外设层，tests 不进固件。桌面有完整 GCC 或 Clang 工具链时可运行原生单元测试。
 
 ```sh
 cmake -S . -B build -G Ninja

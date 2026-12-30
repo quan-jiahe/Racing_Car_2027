@@ -1,10 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>曲径通幽 · QJ27 视觉仿真实验室</title><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><div class="brand"><div class="logo">QJ</div><div><div class="eyebrow">QJ/27 · VISION LAB <span class="tag">本地离线</span></div><h1>曲径通幽 <small>视觉仿真实验室</small></h1></div></div><div class="header-right"><span class="tag amber" id="modeBadge">轨迹基准 · 非视觉控制</span><span class="led" id="runState">已暂停</span><span class="version">22届 · 2027 / v1.0</span></div></header>
+<header class="top"><div class="brand"><div class="logo">QJ</div><div><div class="eyebrow">QJ/27 · VISION LAB <span class="tag">本地离线</span></div><h1>曲径通幽 <small>视觉仿真实验室</small></h1></div></div><div class="header-right"><span class="tag amber" id="modeBadge">轨迹基准 · 非视觉控制</span><span class="led" id="runState">已暂停</span><span class="version">22届 · 2027 / v1.2</span></div></header>
 <section class="toolbar"><div class="selectbox"><label>场景 <select id="scene"></select></label><label>运行模式 <select id="mode"><option value="replay">全程基准回放（非算法）</option><option value="vision" selected>JavaScript 视觉闭环</option><option value="manual">键盘驾驶（WASD/方向键）</option><option value="python">C99 算法闭环（本地桥接）</option></select></label></div><div class="transport"><button class="primary" id="play">▶ 开始</button><button id="step">│▶ 单步</button><button id="reset">↺ 复位</button><label>播放 <select id="timeScale"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></section>
 <section class="algorithm-bar" aria-label="本地算法">
   <button id="reloadAlgorithm" disabled>↻ 一键更新算法</button>
+  <div id="boardActions" hidden>
+    <button id="readBoard" title="重新编译并读取 algorithm/qj_setup.h，复位当前仿真">读取板端参数</button>
+    <button id="writeBoard" title="用面板当前值更新 qj_setup.h 和 calibration.json，编译校验后复位">写入板端工程</button>
+  </div>
   <details id="algorithmFiles"><summary id="algorithmSource">正在读取本地算法…</summary><pre id="algorithmPaths"></pre></details>
-  <label id="syncConfigLabel"><input type="checkbox" id="syncConfig" checked> 同步本地标定和调参</label>
+  <label id="syncConfigLabel"><input type="checkbox" id="syncConfig" checked> 更新时同步本地 JSON</label>
   <span id="reloadStatus" role="status" aria-live="polite"></span>
 </section>
 <main class="dashboard">

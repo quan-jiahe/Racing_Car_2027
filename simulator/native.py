@@ -140,6 +140,24 @@ def debug_result(out):
     )
 
 
+def board_defaults(lib):
+    """通过实际编译的 car_defaults 读取板端参数，支持 C 宏和表达式。"""
+    cam, options = Camera(), Settings()
+    track, fps, gray = FLOAT(), INT(), INT()
+    lib.car_defaults.restype = None
+    lib.car_defaults(*(ct.byref(x) for x in (cam, options, track, fps, gray)))
+
+    def values(obj):
+        return {key: float(f"{getattr(obj, key):.7g}") if typ == FLOAT else getattr(obj, key)
+                for key, typ in obj._fields_}
+
+    camera = dict(values(cam), fps=fps.value, gray=bool(gray.value))
+    policy = values(options)
+    for key in ("allowStraightGap", "magAssist"):
+        policy[key] = bool(policy[key])
+    return dict(camera=camera, options=policy, vehicle=dict(track=float(f"{track.value:.7g}")))
+
+
 class Policy:
     sources = SOURCES
 
@@ -152,6 +170,7 @@ class Policy:
             )
         )
         self.lib = load_library()
+        self.board = board_defaults(self.lib)
         if self.lib.qj_output_bytes() != ct.sizeof(Output):
             raise ValueError("qj.h 和 native.py 的输出布局不一致")
         self.lib.qj_init.argtypes = [ct.c_void_p, ct.POINTER(Camera)]

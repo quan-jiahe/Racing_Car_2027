@@ -7,6 +7,7 @@ import argparse, base64, importlib.util, json, math, pathlib, threading, webbrow
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from .policy_runtime import PolicyRuntime
+from . import board_sync
 SIM=pathlib.Path(__file__).resolve().parent
 ROOT=SIM.parent
 # Locally installed CPython 3.10 wheels; do not mix with another Python ABI.
@@ -116,11 +117,15 @@ def make_handler(policy,port,factory=None,runtime=None):
     with lock:
      sid=str(payload.get('sessionId','default'))[:64]
      if not sid or not all(c.isalnum() or c in '-_' for c in sid):raise ValueError('invalid sessionId')
-     if url=='/api/reload':
+     if url in ('/api/reload','/api/board'):
       if self.headers.get('Host') not in (f'127.0.0.1:{port}',f'localhost:{port}') or self.headers.get_content_type()!='application/json':
        return self.as_json(403,{'error':'localhost JSON only'})
-      if not runtime or set(payload)-{'sessionId'}:raise ValueError('只能更新启动时指定的本地算法')
-      active=runtime.reload(check_policy)
+      if not runtime:raise ValueError('本地工程未连接')
+      if url=='/api/board':
+       active=board_sync.save(runtime,payload['parameters'],check_policy)
+      else:
+       if set(payload)-{'sessionId'}:raise ValueError('只能更新启动时指定的本地算法')
+       active=runtime.reload(check_policy)
       # Leave concurrent batch trajectories bound to their original controllers.
       if sid not in sessions and len(sessions)>=32:sessions.pop(next(k for k in sessions if k!='default'))
       sessions[sid]=active

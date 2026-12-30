@@ -1,3 +1,7 @@
 *.ppm binary
 *.pgm binary
 *.cmd text eol=crlf
+board/libraries/** -text -diff
+board/project/iar/** -text
+board/project/user/*isr.c -text -diff
+board/project/user/main_cm7_*.c -text -diff

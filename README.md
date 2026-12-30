@@ -1,4 +1,4 @@
-# QJ27 曲径通幽 · 视觉算法仿真实验室 v1.1
+# QJ27 曲径通幽 · 视觉算法仿真实验室 v1.2
 
 **[C99 工程与板端接入](board/README.md)** · **[C 版验收](C99_ACCEPTANCE.md)** · **新版使用指南**　[实车环境、参数含义和复测命令](SIMULATION.md) · [本次仿真验收](SIMULATION_ACCEPTANCE.md)
 
@@ -34,8 +34,8 @@
 ### 在 VS Code 保存后更新算法
 
 1. 用 VS Code 打开整个项目文件夹，双击 **01_双击启动.cmd**，保持 C99 算法闭环模式。已有旧版桥接窗口时，首次升级先关闭旧窗口并重新启动。
-2. 编辑 `algorithm/` 顶层的 .c、.h 和 `simulator/calibration.json`。网页使用 JSON 和面板参数，板端参数可在“算法与数据”中导出为 `qj_setup.h`。保存所有改动后，点击网页顶部 **一键更新算法**。点版本号可查看入口目录和本次载入的文件。
-3. 默认勾选“同步本地标定和调参”，对应的相机、车体、控制参数会写入网页控件。取消勾选可保留本轮网页参数，网页传入的同名字段优先。场景、噪声、摩擦和电磁发射环境仍由仿真设置决定。电磁轴安装偏角和算法轴角补偿各自独立。
+2. 编辑 `algorithm/`、`board/project/code/` 中的源码并保存，点击网页顶部 **一键更新算法**。**读取板端参数** 从编译后的 `qj_setup.h` 恢复面板。**写入板端工程** 将当前输入写入 `algorithm/qj_setup.h` 和 `simulator/calibration.json`，重新编译并回读校验。写入会重建整个头文件，设备下载仍需 IAR。详见[板端说明](board/README.md)。
+3. 默认勾选“更新时同步本地 JSON”，对应的相机、车体、控制参数会写入网页控件。取消勾选可保留本轮网页参数，网页传入的同名字段优先。场景、噪声、摩擦和电磁发射环境仍由仿真设置决定。电磁轴安装偏角和算法轴角补偿各自独立。
 4. 更新会暂停仿真。Python 桥接重新编译并加载 C 库，试算一帧后换用全新控制器。成功会复位到起点并清空本轮轨迹、采集、诊断，重要记录请先导出。点击单步或开始验证。语法、加载或试算报错时保留上一版和当前记录，保存修正后再次更新。
 
 该功能只运行你信任的本地策略及其导入的模块。不会上传源码、遍历执行无关脚本或启动实车适配器。已有批测会话保留原控制器，新会话使用新版本。更新期间请避免混跑不同版本的批次。Python 环境、桥接与仿真引擎本身的改动仍需重启或刷新。纯 JavaScript 视觉闭环下按钮重载 `vision.js`、`user_policy.js`。基准回放和手动模式不调用驱动算法。
@@ -61,11 +61,11 @@
 
 ## 4. 改算法
 
-**[algorithm/](algorithm/) 只放板端使用的 C 源码和头文件。** [board/](board/README.md) 保存编译配置、板端接入示例与 C 单元测试。[simulator/](simulator/) 保存网页、仿真引擎、桥接与调试工具。
+**[algorithm/](algorithm/) 只放板端使用的 C 源码和头文件。** [board/](board/README.md) 保存 CYT4BB7 双核 IAR 工程、逐飞库、板端任务与 C 单元测试。[simulator/](simulator/) 保存网页、仿真引擎、桥接与调试工具。
 
 - qj.c 负责初始化和每帧入口。qj_image.c 做图像分割，qj_trace.c 做八邻域跟踪，qj_elements.c 识别元素，qj_brick.c 规划红砖通行目标，qj_eight.c 跟踪八字切点和环线，qj_control.c 计算左右轮目标速度。
 - simulator/entry.py 默认加载 simulator.native.Policy。simulator/build_native.py 重新扫描 algorithm/ 并在临时目录构建动态库，simulator/native.py 传输像素、传感器数据与调试结果。
-- simulator/calibration.json 保存网页参数。导出的 qj_setup.h 放入 algorithm/ 供板端使用。
+- simulator/calibration.json 保存网页参数。C99 模式支持直接写入工程。离线模式可导出 qj_setup.h 放入 algorithm/。
 - bridge.py：仅 localhost HTTP；转送传感器与控制，不提供任何全局位置、赛道或真值。
 - simulator/ 下的 core.js、scenes.js、magnet.js：赛道、真实原始帧、差速动力学、有限电磁线圈场和离线裁判；不属于车上算法。
 - simulator/ 下的 vision.js 与 user_policy.js：不依赖Python的真实兼容模式，也同样只消费观测。

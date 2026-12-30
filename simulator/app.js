@@ -267,7 +267,7 @@ function boardHeader(config){
   '#ifndef QJ_SETUP_H','#define QJ_SETUP_H','#include "qj.h"','',
   '/* 仿真导出值。请按实际采集分辨率、安装位置和镜头重新标定。 */',
   '#define QJ_TRACK_M '+number(dyn.track),
-  '#define QJ_CAMERA_FPS '+Number(cam.fps),'',
+  '#define QJ_CAMERA_FPS '+Number(cam.fps),'#define QJ_CAMERA_GRAY '+Number(cam.gray),'',
   'static const QjCamera qj_camera = {',
   '    .width = '+cam.w+',','    .height = '+cam.h+',',
   ...fields(cam,[['height_m','height'],['forward_m','forward'],['pitch_deg','pitch'],
@@ -283,7 +283,7 @@ function boardHeader(config){
   '};','#endif',''
  ].join('\n');
 }
-$('saveHeader').onclick=()=>download(new Blob([boardHeader(config)],{type:'text/plain;charset=utf-8'}),'qj_setup.h');
+$('saveHeader').onclick=()=>download(new Blob([boardHeader(readSettings())],{type:'text/plain;charset=utf-8'}),'qj_setup.h');
 $('saveCalibration').onclick=()=>json({version:'QJ27-1',note:'导出仿真设置，实车参数未校准',camera:config.cam,options:config.policy,vehicle:{track:config.dyn.track,axle:config.dyn.axle,encoderScale:null,gyroBias:null,gainsCalibrated:false}},'QJ27-calibration-'+stamp()+'.json');
 $('saveScene').onclick=()=>json({format:'QJ27-scene-v1',scene},'QJ27-scene-'+scene.id+'.json');
 function load(type){pause();readKind=type;$('fileInput').value='';$('fileInput').click();}
@@ -327,6 +327,7 @@ function showAlgorithm(){
  $('algorithmFiles').open=false;
  const info=py?pythonInfo:{entry:'user_policy.js',version:jsVersion,files:['simulator/vision.js','simulator/user_policy.js']};
  const native=py&&info?.policy==='simulator.native.Policy';
+ $('boardActions').hidden=!native||offline||!info.board;
  set('algorithmSource',native?'C99 · algorithm/ · v'+info.version:(py?'Python':'JavaScript')+' · '+(info?.entry??'本地桥接')+(info?.version?' · v'+info.version:''));
  set('algorithmPaths',[info?.directory,...(info?.files??[])].filter(Boolean).join('\n')||'未连接本地算法');
  if(!py&&!js)reloadStatus('切换到 C99 或 JavaScript 闭环模式后可更新算法。');
@@ -369,7 +370,10 @@ async function reloadJS(){
   throw e;
  }
 }
-$('reloadAlgorithm').onclick=async()=>{
+$('readBoard').onclick=()=>updateAlgorithm('read');
+$('writeBoard').onclick=()=>updateAlgorithm('write');
+$('reloadAlgorithm').onclick=()=>updateAlgorithm('reload');
+async function updateAlgorithm(action){
  if(reloading)return;
  reloading=true;
  pause();
@@ -379,18 +383,26 @@ $('reloadAlgorithm').onclick=async()=>{
  try{
   while(busy)await new Promise(resolve=>setTimeout(resolve,16));
   if(mode==='python'){
-   const r=await fetch('/api/reload',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({sessionId:clientId}),signal:AbortSignal.timeout(15000)});
+   const request={sessionId:clientId};
+   if(action==='write'){
+    const {cam,policy,dyn}=readSettings();
+    request.parameters={camera:cam,options:policy,vehicle:{track:dyn.track}};
+   }
+   const r=await fetch(action==='write'?'/api/board':'/api/reload',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
    const info=await r.json();
    if(r.status===404)throw Error('请关闭旧版桥接，重新运行 01_双击启动.cmd');
    if(!r.ok)throw Error(info.error||'桥接错误 '+r.status);
    pythonInfo=info;
-   if(checked('syncConfig'))applyCalibration(info.calibration);
+   if(action!=='reload')applyCalibration(info.board);
+   else if(checked('syncConfig'))applyCalibration(info.calibration);
   }else await reloadJS();
   loadedTrace=null;
   reset();
   const sync=mode==='python'&&checked('syncConfig')&&pythonInfo.calibration;
-  reloadStatus(new Date().toLocaleTimeString('zh-CN')+' 更新成功 · '+(sync?'已同步本地参数':'保留网页参数')+' · 已复位，等待开始','ok');
+  const message=action==='write'?'已写入 qj_setup.h 和 calibration.json，编译回读一致，未烧录':
+   action==='read'?'已从 qj_setup.h 读取板端参数':(sync?'已同步本地参数':'保留网页参数');
+  reloadStatus(new Date().toLocaleTimeString('zh-CN')+' 更新成功 · '+message+' · 已复位','ok');
   set('reason','算法已更新。点击单步或开始查看新版本输出。');
  }catch(e){
   reloadStatus(e.name==='TimeoutError'?'更新超时，请检查桥接窗口并刷新确认版本':'更新失败 · '+e.message,'error');

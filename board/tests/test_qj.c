@@ -1,4 +1,6 @@
 #include "qj_setup.h"
+#include "car_app.h"
+#include "wheel_control.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -91,6 +93,29 @@ int main(void) {
         qj_step(&car, pixels[0], sizeof pixels[0], QJ_GRAY8, &sensors, &qj_settings, &out);
         CHECK(out.stage == QJ_LANE && !out.eight_side && !s->rings_left && s->cooldown > 0);
     }
+    /* 同一个标定头文件经板端入口读取。 */
+    QjCamera defaults;
+    QjSettings settings;
+    float track;
+    int fps, gray;
+    car_defaults(&defaults, &settings, &track, &fps, &gray);
+    CHECK(defaults.width == qj_camera.width && defaults.height == qj_camera.height);
+    CHECK(settings.speed == qj_settings.speed && settings.order == qj_settings.order);
+    CHECK(track == QJ_TRACK_M && fps == QJ_CAMERA_FPS && gray == QJ_CAMERA_GRAY);
+
+    if (defaults.width == 188 && defaults.height == 120) {
+        car_init();
+        car_start();
+        const QjOutput *stop = car_frame(pixels[0], sizeof pixels[0], QJ_GRAY8, sensors);
+        CHECK(stop->target_row < 0 && stop->stage == QJ_LANE);
+    }
+    WheelLoop loop = {0};
+    WheelGains gains = {0.2f, 0.1f, 0.5f, 0.3f};
+    CHECK(wheel_update(&loop, &gains, 2, 0, 0.005f) == gains.limit);
+    CHECK(loop.integral == 0);
+    CHECK(wheel_update(&loop, &gains, -2, 0, 0.005f) == -gains.limit);
+    CHECK(wheel_update(&loop, &gains, 0.4f, 0, 0.005f) > 0 && loop.integral > 0);
+    CHECK(wheel_update(&loop, &gains, 0, 0.2f, 0.005f) == 0 && loop.integral == 0);
     puts("qj tests passed");
     return 0;
 }

@@ -5,6 +5,7 @@
 /* 仿真导出值。请按实际采集分辨率、安装位置和镜头重新标定。 */
 #define QJ_TRACK_M 0.155f
 #define QJ_CAMERA_FPS 30
+#define QJ_CAMERA_GRAY 0
 
 static const QjCamera qj_camera = {
     .width = 188,

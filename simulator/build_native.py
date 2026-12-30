@@ -9,8 +9,9 @@ import sys
 import tempfile
 
 CORE = Path(__file__).resolve().parents[1] / "algorithm"
-SOURCES = sorted([*CORE.glob("*.c"), *CORE.glob("*.h")])
-EXPORTS = ["qj_init", "qj_reset", "qj_step", "qj_context_bytes", "qj_output_bytes"]
+APP = CORE.parent / "board" / "project" / "code"
+SOURCES = sorted(p for root in (CORE, APP) for p in root.glob("*.[ch]"))
+EXPORTS = ["car_defaults", "qj_init", "qj_reset", "qj_step", "qj_context_bytes", "qj_output_bytes"]
 
 
 def run(command, directory):
@@ -71,6 +72,8 @@ def build_windows_clang(directory, sources, output):
 def load_library():
     # 每次点击更新都会重新导入本模块。会话重置只新建控制状态。
     directory = Path(tempfile.mkdtemp(prefix="qj27-"))
+    if len({p.name.lower() for p in SOURCES}) != len(SOURCES):
+        raise ValueError("algorithm 和 project/code 中有同名源文件")
     for path in SOURCES:
         shutil.copyfile(path, directory / path.name)
     sources = [p.name for p in SOURCES if p.suffix == ".c"] + ["host.c"]
